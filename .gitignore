@@ -60,3 +60,16 @@ docs/_build/
 # PyBuilder
 target/
 maildir
+# --- spoofshift data artefacts ---
+/crops/
+/reports/
+configs/paths.local.yaml
+manifests/**/*.partial.csv
+.venv/
+.DS_Store
+# download scripts contain personal access tokens
+download_*.sh
+.env
+/cache/
+/models/
+.ipynb_checkpoints/
