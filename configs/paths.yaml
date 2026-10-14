@@ -1,0 +1,9 @@
+# Machine-independent defaults. Relative paths are resolved against the repository root.
+# Override per machine in configs/paths.local.yaml (git-ignored) or with environment
+# variables SPOOFSHIFT_<KEY>, e.g. SPOOFSHIFT_CELEBA_SPOOF_ROOT=/data/CelebA_Spoof.
+
+celeba_spoof_root: datasets/CelebA_Spoof
+crops_root: crops            # face crops (never committed: dataset licences forbid redistribution)
+manifests_root: manifests    # file lists and labels (small, safe to commit)
+reports_root: reports        # QC reports and contact sheets (git-ignored: contain face images)
+inventory_root: inventory    # dataset statistics
