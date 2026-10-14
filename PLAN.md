@@ -11,8 +11,8 @@ Experiment freeze: 1 November 2026.
 - [x] decide on `main.py` (unrelated to the thesis: move out of the repo or ignore)
 - [x] `chore: add requirements and README`
 - [x] `docs: add CLAUDE.md, PLAN.md and Claude Code settings`
-- [ ] `feat(core): add config loader and attack taxonomy`
-- [ ] `feat(data): add CelebA-Spoof label reader and inventory script`
+- [x] `feat(core): add config loader and attack taxonomy`
+- [x] `feat(data): add CelebA-Spoof label reader and inventory script`
 - [ ] `feat(preprocess): add RetinaFace detector and square face crop`
 - [ ] `feat(scripts): add batched sharded face cropping`
 - [ ] `feat(data): build subject-disjoint CelebA-Spoof train/val manifest`
