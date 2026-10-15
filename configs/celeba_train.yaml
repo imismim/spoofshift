@@ -1,0 +1,19 @@
+# Training / validation set built from the official CelebA-Spoof train split.
+
+seed: 42
+
+# Subject-disjoint validation split carved out of the official train split.
+# Used for model selection and for the decision threshold (BPCER = 1 %).
+val_fraction: 0.10
+
+# Only bona fide and seen attack types (A0) enter train/val.
+# paper_mask is excluded (quasi-2D), mask_3d is reserved for the unseen-attack protocol P1.
+include_groups: [live, print, replay]
+
+# Maximum number of images per subject and group (random sample, fixed seed).
+# Fewer subjects have attacks than live images, so attacks get a larger per-subject cap;
+# with these values live : attack is about 1 : 1 (~79k images in train + val).
+max_per_subject:
+  live: 5
+  print: 8
+  replay: 8

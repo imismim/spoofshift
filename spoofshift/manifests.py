@@ -53,3 +53,39 @@ def subject_overlap(df: pd.DataFrame, col: str = "role") -> dict[tuple[str, str]
         for i, a in enumerate(values)
         for b in values[i + 1 :]
     }
+
+
+def build_trainval(
+    df: pd.DataFrame,
+    include_groups: list[str],
+    val_fraction: float,
+    max_per_subject: dict[str, int],
+    seed: int,
+) -> pd.DataFrame:
+    """Build a subject-disjoint train/val manifest.
+
+    Keeps only ``include_groups``, assigns each subject to ``train`` or ``val`` with
+    :func:`split_subjects` and then caps the images per (subject, group) with
+    :func:`cap_per_subject`.
+
+    Args:
+        df: Image rows with ``src_path``, ``subject`` and ``group`` columns.
+        include_groups: Groups allowed in train/val.
+        val_fraction: Share of subjects that go to validation.
+        max_per_subject: Cap on images per (subject, group), by group.
+        seed: Seed for the subject split and the capping.
+
+    Returns:
+        The manifest with a ``role`` column, sorted by ``src_path``.
+
+    Raises:
+        ValueError: If a subject ends up in both roles.
+    """
+    df = df[df["group"].isin(include_groups)].copy()
+    _, val_subj = split_subjects(df["subject"].tolist(), val_fraction, seed)
+    df["role"] = df["subject"].map(lambda s: "val" if s in val_subj else "train")
+    df = cap_per_subject(df, max_per_subject, seed)
+    overlap = subject_overlap(df, "role")
+    if any(overlap.values()):
+        raise ValueError(f"subject overlap between roles: {overlap}")
+    return df

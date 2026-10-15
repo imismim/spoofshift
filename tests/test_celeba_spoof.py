@@ -111,3 +111,16 @@ def test_conditions_by_group_shares_sum_to_one(
     assert sums.to_numpy() == pytest.approx(1.0)
     mask = cond[cond["group"] == "mask_3d"]
     assert mask["n_images"].sum() == 2
+
+
+def test_drop_label_folder_mismatch() -> None:
+    """Rows whose label disagrees with the folder are dropped and counted."""
+    df = pd.DataFrame(
+        {
+            "label": [0, 1, 1, 0],
+            "folder": ["live", "spoof", "live", "spoof"],
+        }
+    )
+    kept, n = cs.drop_label_folder_mismatch(df)
+    assert n == 2
+    assert list(kept.index) == [0, 1]

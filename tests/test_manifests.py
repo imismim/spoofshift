@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from spoofshift.manifests import (
+    build_trainval,
     cap_per_subject,
     counts_table,
     split_subjects,
@@ -63,3 +64,39 @@ def test_subject_overlap() -> None:
         ("test", "val"): 1,
         ("train", "val"): 0,
     }
+
+
+def _people(n_subjects: int = 20) -> pd.DataFrame:
+    """Manifest with live, print, replay and mask_3d images for every subject."""
+    rows = []
+    for s in range(n_subjects):
+        for group, n in [("live", 4), ("print", 3), ("replay", 2), ("mask_3d", 1)]:
+            for i in range(n):
+                rows.append(
+                    {
+                        "src_path": f"{s}/{group}_{i}.jpg",
+                        "subject": f"s{s}",
+                        "group": group,
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
+def test_build_trainval_roles_groups_and_caps() -> None:
+    """Groups are filtered, roles are subject-disjoint and caps are applied."""
+    out = build_trainval(_people(), ["live", "print"], 0.25, {"live": 2}, seed=0)
+    assert set(out["group"]) == {"live", "print"}
+    assert subject_overlap(out) == {("train", "val"): 0}
+    assert out[out["role"] == "val"]["subject"].nunique() == 5
+    per = out.groupby(["subject", "group"]).size()
+    assert per.xs("live", level="group").max() == 2
+    assert per.xs("print", level="group").min() == 3
+    assert list(out["src_path"]) == sorted(out["src_path"])
+
+
+def test_build_trainval_is_deterministic() -> None:
+    """The same seed gives the same manifest."""
+    args = (["live", "print", "replay"], 0.2, {"live": 1, "print": 2}, 7)
+    pd.testing.assert_frame_equal(
+        build_trainval(_people(), *args), build_trainval(_people(), *args)
+    )

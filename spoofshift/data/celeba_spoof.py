@@ -152,3 +152,18 @@ def conditions_by_group(df: pd.DataFrame) -> pd.DataFrame:
         "n_images"
     ].transform("sum")
     return cond
+
+
+def drop_label_folder_mismatch(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
+    """Drop images whose live/spoof label contradicts their ``live`` / ``spoof`` folder.
+
+    Such images are ambiguous, so they are kept out of every manifest.
+
+    Args:
+        df: Labels as returned by :func:`load_labels`.
+
+    Returns:
+        The consistent rows and the number of dropped rows.
+    """
+    mismatch = (df["label"] == 1) != (df["folder"] == "spoof")
+    return df[~mismatch], int(mismatch.sum())
