@@ -1,0 +1,22 @@
+# M1: LBP texture features + SVM.
+
+seeds: [0, 1, 2]            # seed controls the SVM training subsample
+
+features:
+  size: 112                 # crops are resized to size x size grey-level images before LBP
+  P: 8                      # number of neighbours
+  R: 1                      # radius
+  grid: 3                   # histograms of the whole crop + grid x grid cells
+
+svm:
+  # Kernel SVM training is O(n^2): train on a class-balanced random subsample of train.
+  train_subsample: 20000
+  kernel: rbf
+  # Features are standardised; gamma is given as a multiple of 1 / n_features.
+  # Hyper-parameters are chosen once (seed 0) on the validation set by AUC (threshold-free)
+  # and reused for the other seeds.
+  C_grid: [0.1, 1, 10]
+  gamma_mult_grid: [0.25, 1, 4]
+
+threshold:
+  bpcer: 0.01               # tau = quantile of validation bona fide scores at BPCER = 1 %

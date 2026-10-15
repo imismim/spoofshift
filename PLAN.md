@@ -18,7 +18,7 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(data): build subject-disjoint CelebA-Spoof train/val manifest`
 - [x] `feat(scripts): add manifest quality check with contact sheet`
 - [x] `feat(eval): add PAD metrics and run logger`
-- [ ] `feat(m1): add LBP features and SVM pipeline`
+- [x] `feat(m1): add LBP features and SVM pipeline`
 - [ ] `exp(m1): add LBP+SVM notebook`
 - [ ] `refactor: replace code comments with docstrings` (one commit per package if large)
 - [ ] `test: add tests for metrics, manifests and square crop`
