@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 
 from spoofshift.manifests import (
+    build_test,
     build_trainval,
     cap_per_subject,
     counts_table,
@@ -100,3 +101,28 @@ def test_build_trainval_is_deterministic() -> None:
     pd.testing.assert_frame_equal(
         build_trainval(_people(), *args), build_trainval(_people(), *args)
     )
+
+
+def test_build_test_drops_trainval_subjects_and_caps() -> None:
+    """Training subjects are removed, groups filtered, caps applied, role set to test."""
+    out, dropped = build_test(
+        _people(4),
+        ["live", "mask_3d"],
+        {"live": 2},
+        seed=0,
+        exclude_subjects={"s1", "x"},
+    )
+    assert dropped == ["s1"]
+    assert "s1" not in set(out["subject"])
+    assert set(out["group"]) == {"live", "mask_3d"}
+    assert set(out["role"]) == {"test"}
+    assert out.groupby(["subject", "group"]).size().max() == 2
+    assert len(out) == 3 * (2 + 1)
+
+
+def test_build_test_reports_only_kept_groups() -> None:
+    """A training subject with only excluded groups in test is not reported."""
+    df = _people(2)
+    df = df[~((df["subject"] == "s0") & (df["group"] != "replay"))]
+    _, dropped = build_test(df, ["live"], {}, seed=0, exclude_subjects={"s0"})
+    assert dropped == []

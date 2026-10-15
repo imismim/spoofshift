@@ -1,0 +1,17 @@
+# Test manifest built from the official CelebA-Spoof test split: source domain of P0 and P1.
+# Subjects that also appear in train/val (3 identities are shared by the official splits)
+# are removed, so the test set is subject-disjoint from training.
+
+seed: 42
+
+# Bona fide plus the seen (A0) and unseen (A1) attacks; paper_mask stays excluded.
+# P1 uses only the test-split 3D masks: train-split mask subjects have live images in train.
+include_groups: [live, print, replay, mask_3d]
+
+# Same per-subject caps as train/val, so that every subject has a similar weight in the
+# metrics and in the subject-level bootstrap.
+max_per_subject:
+  live: 5
+  print: 8
+  replay: 8
+  mask_3d: 8

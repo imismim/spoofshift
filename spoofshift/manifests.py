@@ -89,3 +89,30 @@ def build_trainval(
     if any(overlap.values()):
         raise ValueError(f"subject overlap between roles: {overlap}")
     return df
+
+
+def build_test(
+    df: pd.DataFrame,
+    include_groups: list[str],
+    max_per_subject: dict[str, int],
+    seed: int,
+    exclude_subjects: set[str],
+) -> tuple[pd.DataFrame, list[str]]:
+    """Build a test manifest whose subjects never appear in training or validation.
+
+    Args:
+        df: Image rows with ``src_path``, ``subject`` and ``group`` columns.
+        include_groups: Groups kept for the protocols (bona fide and attacks).
+        max_per_subject: Cap on images per (subject, group), by group.
+        seed: Seed of the capping.
+        exclude_subjects: Subjects used in train/val; all their rows are dropped.
+
+    Returns:
+        The manifest with ``role = "test"``, sorted by ``src_path``, and the sorted list of
+        subjects that were dropped because they are in ``exclude_subjects``.
+    """
+    df = df[df["group"].isin(include_groups)]
+    dropped = sorted(set(df["subject"]) & set(exclude_subjects))
+    df = df[~df["subject"].isin(dropped)].copy()
+    df["role"] = "test"
+    return cap_per_subject(df, max_per_subject, seed), dropped
