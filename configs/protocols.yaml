@@ -1,0 +1,8 @@
+# Paired protocols (scripts/make_protocols.py). Each source is one cropped test manifest;
+# its protocols share the bona fide rows, so BPCER is identical inside a pair.
+
+celeba_spoof:
+  manifest: celeba_spoof/test_crops.csv   # relative to manifests_root
+  protocols:
+    P0: [print, replay]                   # source domain, seen attacks (A0)
+    P1: [mask_3d]                         # source domain, unseen attack (A1)
