@@ -1,0 +1,10 @@
+# Face cropping, shared by every dataset (scripts/crop_faces.py).
+# Changing any value means re-cropping all datasets, otherwise the domain effect is confounded.
+
+detector: resnet50   # RetinaFace backbone: resnet50 (accurate) or mobilenet (fast)
+threshold: 0.9       # minimum detection score
+detect_max_size: 640 # images are downscaled to this longer side for detection only
+margin: 1.3          # square side = margin * max(face width, face height)
+size: 224            # output resolution
+format: jpg          # jpg or png
+jpeg_quality: 95
