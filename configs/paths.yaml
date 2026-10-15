@@ -7,3 +7,5 @@ crops_root: crops            # face crops (never committed: dataset licences for
 manifests_root: manifests    # file lists and labels (small, safe to commit)
 reports_root: reports        # QC reports and contact sheets (git-ignored: contain face images)
 inventory_root: inventory    # dataset statistics
+cache_root: cache            # feature caches (git-ignored)
+models_root: models          # trained weights (git-ignored)
