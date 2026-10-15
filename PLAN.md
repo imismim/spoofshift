@@ -28,7 +28,7 @@ Experiment freeze: 1 November 2026.
 
 - [x] `feat(protocols): build P0/P1 manifests with shared bona fide`
 - [x] `data: add P0/P1 crop manifests` (crop with the same pipeline, check report)
-- [ ] `exp(m1): run M1 on val, P0, P1 for seeds 0–2`
+- [x] `exp(m1): run M1 on val, P0, P1 for seeds 0–2`
 
 ## Stage 2 — target-domain protocols P2/P3
 
