@@ -15,7 +15,7 @@ svm:
   # Features are standardised; gamma is given as a multiple of 1 / n_features.
   # Hyper-parameters are chosen once (seed 0) on the validation set by AUC (threshold-free)
   # and reused for the other seeds.
-  C_grid: [0.1, 1, 10]
+  C_grid: [0.1, 1, 10, 100]
   gamma_mult_grid: [0.25, 1, 4]
 
 threshold:
