@@ -13,7 +13,7 @@ Experiment freeze: 1 November 2026.
 - [x] `docs: add CLAUDE.md, PLAN.md and Claude Code settings`
 - [x] `feat(core): add config loader and attack taxonomy`
 - [x] `feat(data): add CelebA-Spoof label reader and inventory script`
-- [ ] `feat(preprocess): add RetinaFace detector and square face crop`
+- [x] `feat(preprocess): add RetinaFace detector and square face crop`
 - [ ] `feat(scripts): add batched sharded face cropping`
 - [ ] `feat(data): build subject-disjoint CelebA-Spoof train/val manifest`
 - [ ] `feat(scripts): add manifest quality check with contact sheet`
