@@ -1,0 +1,16 @@
+official_split,group,n_images,n_subjects
+test,live,19923,1000
+test,mask_3d,3610,100
+test,paper_mask,13914,353
+test,print,15104,256
+test,replay,14619,428
+total,live,182385,9192
+total,mask_3d,44226,911
+total,paper_mask,111013,2767
+total,print,113648,2634
+total,replay,110303,3722
+train,live,162462,8192
+train,mask_3d,40616,811
+train,paper_mask,97099,2415
+train,print,98544,2378
+train,replay,95684,3295

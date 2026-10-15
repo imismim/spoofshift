@@ -20,9 +20,9 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(eval): add PAD metrics and run logger`
 - [x] `feat(m1): add LBP features and SVM pipeline`
 - [x] `exp(m1): add LBP+SVM notebook`
-- [ ] `refactor: replace code comments with docstrings` (one commit per package if large)
-- [ ] `test: add tests for metrics, manifests and square crop`
-- [ ] `data: add train/val manifest and inventory statistics` (after the check report is reviewed)
+- [x] `refactor: replace code comments with docstrings` (done inside each Stage 0 feature commit)
+- [x] `test: add tests for metrics, manifests and square crop` (done inside each Stage 0 feature commit)
+- [x] `data: add train/val manifest and inventory statistics` (after the check report is reviewed)
 
 ## Stage 1 — source-domain protocols P0/P1 (CelebA-Spoof test)
 
