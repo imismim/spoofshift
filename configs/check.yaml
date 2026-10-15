@@ -1,0 +1,8 @@
+# Manifest quality check (scripts/check_manifest.py).
+
+det_score_quantile: 0.05  # lower quantile of the detection score reported per group
+ref_iou_min: 0.5          # IoU with the reference box below which a crop counts as off
+contact_sheet:
+  per_group: 12           # crops per group
+  tile: 112               # crop side on the sheet, pixels
+  seed: 0
