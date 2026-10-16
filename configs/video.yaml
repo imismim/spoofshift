@@ -1,0 +1,3 @@
+# Frame sampling, shared by every video dataset (HQ-WMCA, Replay-Attack, OULU-NPU, ...).
+
+frames_per_video: 10   # uniformly spread in time, as in the HQ-WMCA reference protocol

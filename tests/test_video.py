@@ -1,0 +1,73 @@
+"""Tests for spoofshift.data.video on a small synthetic video."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pandas as pd
+import pytest
+
+from spoofshift.data import video as vd
+
+N_FRAMES = 12
+
+
+@pytest.fixture
+def video(tmp_path: Path) -> Path:
+    """A lossless 12-frame video whose frame i is filled with grey level 20 * i."""
+    path = tmp_path / "toy.avi"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"FFV1"), 30, (16, 8))
+    assert writer.isOpened()
+    for i in range(N_FRAMES):
+        writer.write(np.full((8, 16, 3), 20 * i, dtype=np.uint8))
+    writer.release()
+    return path
+
+
+def test_sample_frame_indices_hqwmca() -> None:
+    """60 frames and k = 10 give the middle of every 6-frame segment."""
+    assert vd.sample_frame_indices(60, 10) == [3, 9, 15, 21, 27, 33, 39, 45, 51, 57]
+
+
+def test_sample_frame_indices_short_and_odd() -> None:
+    """Short videos keep every frame; indices are distinct and inside the video."""
+    assert vd.sample_frame_indices(4, 10) == [0, 1, 2, 3]
+    assert vd.sample_frame_indices(0, 10) == []
+    idx = vd.sample_frame_indices(97, 10)
+    assert len(set(idx)) == 10
+    assert idx == sorted(idx)
+    assert 0 <= idx[0] and idx[-1] < 97
+
+
+def test_sample_frame_indices_rejects_k() -> None:
+    """k must be positive."""
+    with pytest.raises(ValueError):
+        vd.sample_frame_indices(10, 0)
+
+
+def test_count_frames(video: Path, tmp_path: Path) -> None:
+    """The container reports the frame count; a missing file gives 0."""
+    assert vd.count_frames(video) == N_FRAMES
+    assert vd.count_frames(tmp_path / "missing.avi") == 0
+
+
+def test_read_frames_exact(video: Path) -> None:
+    """Requested frames are decoded exactly; indices past the end are missing."""
+    out = vd.read_frames(video, [1, 5, 11, 40])
+    assert sorted(out) == [1, 5, 11]
+    assert (out[5] == 100).all()
+    assert out[11].shape == (8, 16, 3)
+    assert vd.read_frames(video, []) == {}
+
+
+def test_expand_frames() -> None:
+    """Each video becomes k frame rows, videos without frames disappear."""
+    df = pd.DataFrame({"src_path": ["a.mov", "b.mov", "c.mov"], "label": [0, 1, 1]})
+    out = vd.expand_frames(df, pd.Series([60, 3, 0]), k=10)
+    assert list(out["video"].value_counts().sort_index()) == [10, 3]
+    assert list(out.loc[out["video"] == "b.mov", "frame"]) == [0, 1, 2]
+    assert out["frame"].dtype.kind == "i"
+    assert (out["src_path"] == out["video"]).all()
+    assert list(out.loc[out["video"] == "a.mov", "label"].unique()) == [0]
