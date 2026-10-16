@@ -2,6 +2,8 @@
 
 The script is dataset-agnostic: it reads `src_path` (relative to --src-root) from the input
 manifest and writes crops to <crops_root>/<dataset>/<src_path with new extension>.
+For video datasets the manifest has a `frame` column (see spoofshift.data.video): the frame
+is read from the video and saved as <video without extension>_f<frame, 3 digits>.<ext>.
 Crop parameters come from configs/crop.yaml, shared by all datasets.
 The output manifest repeats all input columns and adds:
   crop_path (relative to crops_root), status (ok / no_face / read_error / write_error),
@@ -30,8 +32,6 @@ import sys
 import time
 from pathlib import Path
 
-import cv2
-import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
@@ -43,8 +43,9 @@ from spoofshift.preprocess.pipeline import (
     CROP_COLUMNS,
     batched,
     crop_record,
+    iter_images,
     merge_partials,
-    prefetch,
+    row_keys,
     shard_rows,
 )
 
@@ -124,7 +125,7 @@ def parse_args() -> argparse.Namespace:
 def benchmark(
     df: pd.DataFrame,
     detector: FaceDetector,
-    load,
+    src_root: Path,
     n: int,
     batch_size: int,
     io_threads: int,
@@ -133,7 +134,9 @@ def benchmark(
     """Print the detection speed on ``n`` random images; the first batch is a warm-up."""
     rows = df.sample(n=min(n, len(df)), random_state=0).to_dict("records")
     images = [
-        img for _, img in prefetch(rows, load, io_threads, ahead=64) if img is not None
+        img
+        for _, img in iter_images(rows, src_root, io_threads, ahead=64)
+        if img is not None
     ]
     detector.detect_batch(images[:batch_size], max_size)
     t0 = time.time()
@@ -167,10 +170,6 @@ def main() -> None:
         """Partial manifests of all shards, in name order."""
         return sorted(out_csv.parent.glob(out_csv.stem + ".partial*.csv"))
 
-    def load(row: dict) -> np.ndarray | None:
-        """Read the source image of a manifest row as BGR."""
-        return cv2.imread(str(src_root / row["src_path"]), cv2.IMREAD_COLOR)
-
     df = pd.read_csv(manifest)
     if args.limit:
         df = df.head(args.limit)
@@ -183,7 +182,7 @@ def main() -> None:
         benchmark(
             df,
             detector,
-            load,
+            src_root,
             args.benchmark,
             args.batch_size,
             args.io_threads,
@@ -191,13 +190,14 @@ def main() -> None:
         )
         return
 
+    key_columns = ["src_path", "frame"] if "frame" in df.columns else ["src_path"]
     done: set[str] = set()
     for pf in all_partials():
-        done |= set(pd.read_csv(pf, usecols=["src_path"])["src_path"])
+        done |= set(row_keys(pd.read_csv(pf, usecols=key_columns)))
     if done:
         print(f"Resuming: {len(done)} rows already processed")
     mine = shard_rows(df, args.num_shards, args.shard)
-    todo = mine[~mine["src_path"].isin(done)]
+    todo = mine[~row_keys(mine).isin(done)]
     print(
         f"Detector: RetinaFace-{cfg['detector']} on {detector.device}, "
         f"batch {args.batch_size}; shard {args.shard + 1}/{args.num_shards}: "
@@ -216,14 +216,22 @@ def main() -> None:
         writer = csv.DictWriter(f, fieldnames=columns)
         if write_header:
             writer.writeheader()
-        stream = prefetch(rows, load, args.io_threads, ahead=4 * args.batch_size)
+        stream = iter_images(rows, src_root, args.io_threads, ahead=4 * args.batch_size)
         for batch in batched(stream, args.batch_size):
             valid = [img for _, img in batch if img is not None]
             detections = iter(detector.detect_batch(valid, max_size) if valid else [])
             for row, image in batch:
                 faces = next(detections) if image is not None else None
                 row.update(
-                    crop_record(faces, image, row["src_path"], src_root, out_root, cfg)
+                    crop_record(
+                        faces,
+                        image,
+                        row["src_path"],
+                        src_root,
+                        out_root,
+                        cfg,
+                        frame=row.get("frame"),
+                    )
                 )
                 writer.writerow(row)
             f.flush()

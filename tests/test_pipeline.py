@@ -112,3 +112,86 @@ def test_merge_partials_incomplete() -> None:
     """While rows are missing the merge returns None."""
     df = pd.DataFrame({"src_path": ["a", "b"]})
     assert pl.merge_partials([pd.DataFrame({"src_path": ["a"]})], df) is None
+
+
+def _frames_df() -> pd.DataFrame:
+    """Frame manifest: two frames of a.mov, three of b.mov, one of c.mov."""
+    return pd.DataFrame(
+        {
+            "src_path": ["a.mov", "a.mov", "b.mov", "b.mov", "b.mov", "c.mov"],
+            "frame": [3, 9, 3, 9, 15, 3],
+        }
+    )
+
+
+def test_crop_record_video_frame_name(tmp_path: Path) -> None:
+    """A video frame is saved as <video stem>_f<frame>; no reference box is read."""
+    src = tmp_path / "src"
+    (src / "v").mkdir(parents=True)
+    (src / "v" / "clip_BB.txt").write_text("0 0 224 224 1.0\n")
+    image = np.zeros((20, 20, 3), dtype=np.uint8)
+    res = pl.crop_record(
+        [_face((0, 0, 10, 20))], image, "v/clip.mov", src, tmp_path / "toy", CFG, 9
+    )
+    assert res["crop_path"] == str(Path("toy") / "v" / "clip_f009.png")
+    assert (tmp_path / "toy" / "v" / "clip_f009.png").is_file()
+    assert res["ref_iou"] == ""
+
+
+def test_row_keys() -> None:
+    """Images are keyed by path, frames by path and frame index."""
+    assert list(pl.row_keys(pd.DataFrame({"src_path": ["x.jpg"]}))) == ["x.jpg"]
+    assert list(pl.row_keys(_frames_df()))[:2] == ["a.mov#f3", "a.mov#f9"]
+
+
+def test_group_units() -> None:
+    """Images are single units; consecutive frames of a video form one unit."""
+    assert pl.group_units([{"src_path": "x"}, {"src_path": "x"}]) == [
+        [{"src_path": "x"}],
+        [{"src_path": "x"}],
+    ]
+    units = pl.group_units(_frames_df().to_dict("records"))
+    assert [len(u) for u in units] == [2, 3, 1]
+    assert pl.group_units([]) == []
+
+
+def test_load_unit_video(tmp_path: Path) -> None:
+    """Frames of one video are read in one pass; missing frames are None."""
+    path = tmp_path / "v.avi"
+    writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*"FFV1"), 30, (8, 8))
+    for i in range(5):
+        writer.write(np.full((8, 8, 3), 40 * i, dtype=np.uint8))
+    writer.release()
+    unit = [{"src_path": "v.avi", "frame": f} for f in (1, 4, 7)]
+    images = pl.load_unit(unit, tmp_path)
+    assert (images[0] == 40).all()
+    assert (images[1] == 160).all()
+    assert images[2] is None
+
+
+def test_iter_images_keeps_row_order(tmp_path: Path) -> None:
+    """Rows come back in order with their images; unreadable images are None."""
+    cv2.imwrite(str(tmp_path / "a.png"), np.full((4, 4, 3), 7, np.uint8))
+    rows = [{"src_path": "a.png"}, {"src_path": "missing.png"}]
+    out = list(pl.iter_images(rows, tmp_path, threads=2, ahead=4))
+    assert [r["src_path"] for r, _ in out] == ["a.png", "missing.png"]
+    assert (out[0][1] == 7).all()
+    assert out[1][1] is None
+
+
+def test_shard_rows_keeps_videos_whole() -> None:
+    """Frame manifests are sharded by video, never splitting one video."""
+    df = _frames_df()
+    shards = [pl.shard_rows(df, 2, k) for k in range(2)]
+    assert sorted(shards[0]["src_path"].unique()) == ["a.mov", "c.mov"]
+    assert list(shards[1]["src_path"].unique()) == ["b.mov"]
+    assert sum(len(s) for s in shards) == len(df)
+
+
+def test_merge_partials_frames() -> None:
+    """Frames of the same video are kept apart and ordered like the manifest."""
+    df = _frames_df()
+    done = df.assign(status="ok")
+    out = pl.merge_partials([done.iloc[3:], done.iloc[:3]], df)
+    assert list(pl.row_keys(out)) == list(pl.row_keys(df))
+    assert pl.merge_partials([done.iloc[:5]], df) is None

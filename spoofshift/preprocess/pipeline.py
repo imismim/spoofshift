@@ -3,6 +3,11 @@
 ``scripts/crop_faces.py`` only orchestrates these functions: it reads a raw manifest, detects
 faces in batches, saves crops with :func:`crop_record` and merges the per-shard partial
 manifests with :func:`merge_partials`.
+
+A manifest of still images has one row per ``src_path``. A frame manifest of a video dataset
+(see :mod:`spoofshift.data.video`) has a ``frame`` column and several rows per video; its
+rows are identified by :func:`row_keys`, loaded one video at a time with
+:func:`group_units` and :func:`load_unit`, and sharded by whole videos.
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ import cv2
 import numpy as np
 import pandas as pd
 
+from spoofshift.data.video import read_frames
 from spoofshift.preprocess.face_crop import (
     iou,
     read_celeba_reference_box,
@@ -50,6 +56,7 @@ def crop_record(
     src_root: Path,
     out_root: Path,
     cfg: dict,
+    frame: int | None = None,
 ) -> dict[str, Any]:
     """Crop the selected face of one image, save it and describe the result.
 
@@ -61,6 +68,8 @@ def crop_record(
         out_root: Folder of this dataset's crops; its name becomes the first part of
             ``crop_path``, so that ``crop_path`` is relative to ``crops_root``.
         cfg: Crop parameters (``margin``, ``size``, ``format``, ``jpeg_quality``).
+        frame: Frame index when ``rel`` is a video; the crop is then saved as
+            ``<video without extension>_f<frame, 3 digits>`` and no reference box is read.
 
     Returns:
         Values for :data:`CROP_COLUMNS`. ``status`` is ``ok``, ``read_error``, ``no_face``
@@ -79,7 +88,11 @@ def crop_record(
 
     crop = square_crop(image, face["box"], cfg["margin"], cfg["size"])
     ext = ".png" if cfg["format"] == "png" else ".jpg"
-    rel_out = Path(rel).with_suffix(ext)
+    rel_path = Path(rel)
+    if frame is None:
+        rel_out = rel_path.with_suffix(ext)
+    else:
+        rel_out = rel_path.parent / f"{rel_path.stem}_f{int(frame):03d}{ext}"
     out_path = out_root / rel_out
     out_path.parent.mkdir(parents=True, exist_ok=True)
     params = (
@@ -89,7 +102,11 @@ def crop_record(
         res["status"] = "write_error"
         return res
 
-    ref = read_celeba_reference_box(src_root / rel, image.shape)
+    ref = (
+        read_celeba_reference_box(src_root / rel, image.shape)
+        if frame is None
+        else None
+    )
     x1, y1, x2, y2 = face["box"]
     res.update(
         crop_path=str(Path(out_root.name) / rel_out),
@@ -143,22 +160,73 @@ def batched(stream: Iterable[T], size: int) -> Iterator[list[T]]:
         yield batch
 
 
+def row_keys(df: pd.DataFrame) -> pd.Series:
+    """Unique key of every manifest row: ``src_path``, plus ``#f<frame>`` for video frames."""
+    if "frame" not in df.columns:
+        return df["src_path"]
+    return df["src_path"] + "#f" + df["frame"].astype(int).astype(str)
+
+
+def group_units(rows: list[dict]) -> list[list[dict]]:
+    """Group rows into loading units: one per image, or all consecutive rows of one video.
+
+    Args:
+        rows: Manifest rows as dicts, in manifest order.
+
+    Returns:
+        Lists of rows; together they contain every row once, in the input order.
+    """
+    if not rows or "frame" not in rows[0]:
+        return [[r] for r in rows]
+    units: list[list[dict]] = []
+    for r in rows:
+        if units and units[-1][0]["src_path"] == r["src_path"]:
+            units[-1].append(r)
+        else:
+            units.append([r])
+    return units
+
+
+def load_unit(unit: list[dict], src_root: Path) -> list[np.ndarray | None]:
+    """Read the BGR images of one unit from :func:`group_units`.
+
+    Args:
+        unit: One image row, or the frame rows of one video.
+        src_root: Dataset root that ``src_path`` is relative to.
+
+    Returns:
+        One image per row, None where reading failed.
+    """
+    path = src_root / unit[0]["src_path"]
+    if "frame" not in unit[0]:
+        return [cv2.imread(str(path), cv2.IMREAD_COLOR)]
+    frames = read_frames(path, [int(r["frame"]) for r in unit])
+    return [frames.get(int(r["frame"])) for r in unit]
+
+
 def shard_rows(df: pd.DataFrame, num_shards: int, shard: int) -> pd.DataFrame:
-    """Rows handled by one shard: every ``num_shards``-th row starting at ``shard``.
+    """Rows handled by one shard.
+
+    Images are dealt round-robin: every ``num_shards``-th row starting at ``shard``. Frame
+    manifests are dealt by whole videos in the same way, so a video is decoded only once.
 
     Raises:
         ValueError: If ``shard`` is not in ``[0, num_shards)``.
     """
     if not 0 <= shard < num_shards:
         raise ValueError(f"shard must be in [0, {num_shards}), got {shard}")
-    return df[np.arange(len(df)) % num_shards == shard]
+    if "frame" in df.columns:
+        unit = pd.factorize(df["src_path"])[0]
+    else:
+        unit = np.arange(len(df))
+    return df[unit % num_shards == shard]
 
 
 def merge_partials(parts: list[pd.DataFrame], df: pd.DataFrame) -> pd.DataFrame | None:
     """Merge partial crop manifests into the final one.
 
-    Rows not in ``df`` are dropped; for repeated ``src_path`` values the last one wins
-    (a later run overrides an earlier one).
+    Rows not in ``df`` are dropped; for repeated row keys (see :func:`row_keys`) the last
+    one wins (a later run overrides an earlier one).
 
     Args:
         parts: Partial manifests in the order they were written.
@@ -169,9 +237,41 @@ def merge_partials(parts: list[pd.DataFrame], df: pd.DataFrame) -> pd.DataFrame 
         are still missing (other shards have not finished).
     """
     result = pd.concat(parts, ignore_index=True)
-    result = result[result["src_path"].isin(df["src_path"])].drop_duplicates(
-        "src_path", keep="last"
-    )
+    if "frame" not in df.columns:
+        result = result[result["src_path"].isin(df["src_path"])].drop_duplicates(
+            "src_path", keep="last"
+        )
+        if len(result) < len(df):
+            return None
+        return result.set_index("src_path").loc[df["src_path"]].reset_index()
+    key = row_keys(result)
+    result = result[key.isin(set(row_keys(df)))].assign(_key=key)
+    result = result.drop_duplicates("_key", keep="last")
     if len(result) < len(df):
         return None
-    return result.set_index("src_path").loc[df["src_path"]].reset_index()
+    ordered = result.set_index("_key").loc[row_keys(df)]
+    return ordered.reset_index(drop=True)
+
+
+def iter_images(
+    rows: list[dict], src_root: Path, threads: int, ahead: int
+) -> Iterator[tuple[dict, np.ndarray | None]]:
+    """Yield ``(row, image)`` in manifest order, reading images or videos ahead in threads.
+
+    Args:
+        rows: Manifest rows as dicts.
+        src_root: Dataset root that ``src_path`` is relative to.
+        threads: Number of loader threads.
+        ahead: Approximate number of images held in memory in advance; for videos it is
+            divided by the frames per video, so that whole videos are decoded at once.
+
+    Yields:
+        Every row with its BGR image, or None where reading failed.
+    """
+    units = group_units(rows)
+    per_unit = max((len(u) for u in units), default=1)
+    stream = prefetch(
+        units, lambda u: load_unit(u, src_root), threads, max(1, ahead // per_unit)
+    )
+    for unit, images in stream:
+        yield from zip(unit, images)
