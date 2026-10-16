@@ -7,7 +7,8 @@ Reports:
   * detection score, padding and IoU with the reference box (CelebA-Spoof only);
   * a contact sheet of random crops per group for visual inspection.
 
-The report goes to <reports_root>/<manifest name>/ (git-ignored: the sheet shows faces).
+The report goes to <reports_root>/<manifest folder>/<manifest name>/ (git-ignored: the
+sheet shows faces).
 Thresholds and sheet layout come from configs/check.yaml.
 
 Usage:
@@ -26,7 +27,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from spoofshift.config import REPO_ROOT, load_paths, load_yaml, resolve_path
 from spoofshift.manifests import counts_table, subject_overlap
-from spoofshift.qc import contact_sheet, detection_quality, failure_by_group
+from spoofshift.qc import (
+    contact_sheet,
+    detection_quality,
+    failure_by_group,
+    report_dir,
+)
 
 
 def main() -> None:
@@ -44,7 +50,7 @@ def main() -> None:
     df = pd.read_csv(manifest)
     ok = df[df["status"] == "ok"]
     role_col = "role" if "role" in df.columns else None
-    report_dir = paths["reports_root"] / manifest.stem
+    out_dir = report_dir(paths["reports_root"], manifest)
     lines = [f"# Check: {manifest.name}", ""]
 
     by = [role_col, "group"] if role_col else ["group"]
@@ -72,7 +78,7 @@ def main() -> None:
     ]
 
     sheet_cfg = cfg["contact_sheet"]
-    sheet_path = report_dir / "contact_sheet.png"
+    sheet_path = out_dir / "contact_sheet.png"
     sheet = contact_sheet(
         ok,
         paths["crops_root"],
@@ -80,12 +86,12 @@ def main() -> None:
         sheet_cfg["seed"],
         sheet_cfg["tile"],
     )
-    report_dir.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     sheet.save(sheet_path)
     lines += [f"Contact sheet: {sheet_path}", ""]
 
     text = "\n".join(lines)
-    (report_dir / "check.md").write_text(text, encoding="utf-8")
+    (out_dir / "check.md").write_text(text, encoding="utf-8")
     print(text)
 
 

@@ -79,3 +79,11 @@ def test_contact_sheet_layout(tmp_path: Path) -> None:
     assert sheet.getpixel((5, qc.LABEL_HEIGHT + 5)) == colours["live"]
     assert sheet.getpixel((25, row_h + qc.LABEL_HEIGHT + 5)) == colours["print"]
     assert sheet.getpixel((35, qc.LABEL_HEIGHT + 5)) == (255, 255, 255)
+
+
+def test_report_dir_separates_datasets(tmp_path: Path) -> None:
+    """Equally named manifests of two datasets get different report folders."""
+    a = qc.report_dir(tmp_path, Path("manifests/celeba_spoof/test_crops.csv"))
+    b = qc.report_dir(tmp_path, Path("manifests/hq_wmca/test_crops.csv"))
+    assert a == tmp_path / "celeba_spoof" / "test_crops"
+    assert a != b

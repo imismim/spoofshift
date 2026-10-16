@@ -16,6 +16,16 @@ from PIL import Image, ImageDraw
 LABEL_HEIGHT = 18
 
 
+def report_dir(reports_root: Path, manifest: Path) -> Path:
+    """Folder of the check report of a manifest: ``<reports_root>/<parent>/<stem>``.
+
+    The parent folder (usually the dataset) keeps reports of equally named manifests of
+    different datasets, such as ``celeba_spoof/test_crops.csv`` and
+    ``hq_wmca/test_crops.csv``, apart.
+    """
+    return reports_root / manifest.parent.name / manifest.stem
+
+
 def failure_by_group(df: pd.DataFrame) -> pd.DataFrame:
     """Share of images without a usable crop in each group.
 
