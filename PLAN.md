@@ -36,7 +36,7 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(data): add video frame sampler` (shared by video datasets)
 - [x] `feat(crop): read video frames in the crop pipeline`
 - [x] `feat(protocols): build HQ-WMCA test manifest` → `data: add P2/P3 HQ-WMCA manifests`
-- [ ] `feat(data): add Replay-Attack, OULU-NPU, CASIA-FASD, MSU-MFSD, LCC-FASD readers` (one commit each)
+- [ ] `feat(data): add Replay-Attack, OULU-NPU, CASIA-FASD, MSU-MFSD, LCC-FASD readers` (one commit each; done: Replay-Attack)
 - [ ] `feat(data): add 3DMAD and CSMAD readers` (CSMAD: colour stream from .h5)
 - [ ] `data: add extra P2/P3 manifests and check reports`
 - [ ] `exp(m1): evaluate M1 on all protocols`

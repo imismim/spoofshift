@@ -20,6 +20,11 @@ rigid and flexible (silicone) masks are both 3D masks, the unseen attack of P3; 
 and mannequins are excluded, as are the obfuscation attacks (glasses, wigs, tattoo, makeup),
 which hide the attacker's identity instead of impersonating someone. ``HQWMCA_FOLDER_TYPE``
 gives the type id expected for each folder of the RGB distribution.
+
+Replay-Attack names the attack instrument in every attack file name: ``print`` (a photo
+printed on paper), ``mobile`` (an iPhone screen) and ``highdef`` (an iPad screen) showing a
+photo or a video. ``REPLAY_ATTACK_INSTRUMENT_TO_GROUP`` maps the instrument to a group; any
+image or video shown on a screen counts as replay, as in CelebA-Spoof and HQ-WMCA.
 """
 
 from __future__ import annotations
@@ -121,4 +126,11 @@ HQWMCA_FOLDER_TYPE = {
     "Rigidmask": 5,
     "Flexiblemask": 6,
     "Papermask": 7,
+}
+
+REPLAY_ATTACK_INSTRUMENT_TO_GROUP = {
+    "real": LIVE,
+    "print": PRINT,
+    "mobile": REPLAY,
+    "highdef": REPLAY,
 }
