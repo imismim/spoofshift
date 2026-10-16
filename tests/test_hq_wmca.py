@@ -91,3 +91,9 @@ def test_hqwmca_taxonomy_complete() -> None:
     assert set(tx.HQWMCA_FOLDER_TYPE.values()) <= set(tx.HQWMCA_TYPES)
     unseen = {n for n, g in tx.HQWMCA_TYPE_TO_GROUP.items() if g in tx.UNSEEN_GROUPS}
     assert unseen == {"rigid_mask", "flexible_mask"}
+
+
+def test_load_videos_empty_root(tmp_path: Path) -> None:
+    """A root without videos is an error, not an empty manifest."""
+    with pytest.raises(ValueError):
+        hq.load_videos(tmp_path)

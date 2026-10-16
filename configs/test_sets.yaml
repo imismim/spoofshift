@@ -1,0 +1,14 @@
+# Test-only video datasets (scripts/build_video_test_manifest.py). Each key is a reader in
+# spoofshift.data.VIDEO_READERS; frames per video come from configs/video.yaml.
+# No per-subject cap: video datasets have few attack identities, so a cap would remove most
+# attacks. Subjects therefore have unequal weight; the bootstrap must resample a unit that
+# reflects this (identity, presenter or PAI), decided in the analysis.
+
+hq_wmca:                                  # main target domain: P2 and P3
+  root: hq_wmca_root                      # key in configs/paths.yaml
+  # rigid and flexible masks = mask_3d; paper masks, mannequins and obfuscation excluded
+  include_groups: [live, print, replay, mask_3d]
+
+replay_attack:                            # extra target domain: P2 only (no masks)
+  root: replay_attack_root
+  include_groups: [live, print, replay]

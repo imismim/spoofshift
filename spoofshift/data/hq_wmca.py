@@ -57,7 +57,8 @@ def load_videos(root: str | Path) -> tuple[pd.DataFrame, dict]:
         of data-quality counters, including videos whose type id does not match their folder.
 
     Raises:
-        ValueError: If a file name does not follow the naming convention.
+        ValueError: If a file name does not follow the naming convention, or no
+            video is found.
     """
     root = Path(root)
     rows = []
@@ -82,6 +83,8 @@ def load_videos(root: str | Path) -> tuple[pd.DataFrame, dict]:
                 "label": int(type_id != 0),
             }
         )
+    if not rows:
+        raise ValueError(f"no videos found under {root}")
     df = pd.DataFrame(rows)
     expected = df["folder"].map(HQWMCA_FOLDER_TYPE)
     issues = {

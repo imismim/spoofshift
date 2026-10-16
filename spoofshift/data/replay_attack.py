@@ -69,7 +69,8 @@ def load_videos(root: str | Path) -> tuple[pd.DataFrame, dict]:
         (an attack in ``real`` or a bona fide video in ``attack``).
 
     Raises:
-        ValueError: If a video name matches neither naming pattern.
+        ValueError: If a video name matches neither naming pattern, or no video is
+            found.
     """
     root = Path(root)
     rows = []
@@ -94,6 +95,8 @@ def load_videos(root: str | Path) -> tuple[pd.DataFrame, dict]:
                     "label": int(is_attack),
                 }
             )
+    if not rows:
+        raise ValueError(f"no videos found under {root}")
     df = pd.DataFrame(rows)
     issues = {
         "n_videos": len(df),

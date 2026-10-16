@@ -67,3 +67,9 @@ def test_load_videos(root: Path) -> None:
     assert by.loc[FILES[2], "subject"] == "replay_009"
     assert set(df["official_split"]) == {"train", "devel", "test"}
     assert issues == {"n_videos": 5, "label_vs_folder_mismatch": 1}
+
+
+def test_load_videos_empty_root(tmp_path: Path) -> None:
+    """A root without videos is an error, not an empty manifest."""
+    with pytest.raises(ValueError):
+        ra.load_videos(tmp_path)
