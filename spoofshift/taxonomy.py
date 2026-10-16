@@ -13,6 +13,13 @@ CelebA-Spoof stores the spoof type, illumination and environment at indices 40, 
 maps the spoof-type code to a name, ``CELEBA_TYPE_TO_GROUP`` maps the name to a group, and
 ``CELEBA_ILLUMINATION`` / ``CELEBA_ENVIRONMENT`` decode the condition codes, where 0 marks
 live images.
+
+HQ-WMCA encodes the attack type as a two-digit ``type id`` in every file name (see the
+database README). ``HQWMCA_TYPES`` maps it to a name and ``HQWMCA_TYPE_TO_GROUP`` to a group:
+rigid and flexible (silicone) masks are both 3D masks, the unseen attack of P3; paper masks
+and mannequins are excluded, as are the obfuscation attacks (glasses, wigs, tattoo, makeup),
+which hide the attacker's identity instead of impersonating someone. ``HQWMCA_FOLDER_TYPE``
+gives the type id expected for each folder of the RGB distribution.
 """
 
 from __future__ import annotations
@@ -77,3 +84,41 @@ CELEBA_TYPE_TO_GROUP = {
 
 CELEBA_ILLUMINATION = {0: "live", 1: "normal", 2: "strong", 3: "back", 4: "dark"}
 CELEBA_ENVIRONMENT = {0: "live", 1: "indoor", 2: "outdoor"}
+
+HQWMCA_TYPES = {
+    0: "live",
+    1: "glasses",
+    2: "mannequin",
+    3: "print",
+    4: "replay",
+    5: "rigid_mask",
+    6: "flexible_mask",
+    7: "paper_mask",
+    8: "wig",
+    9: "tattoo",
+    10: "makeup",
+}
+
+HQWMCA_TYPE_TO_GROUP = {
+    "live": LIVE,
+    "glasses": OTHER,
+    "mannequin": OTHER,
+    "print": PRINT,
+    "replay": REPLAY,
+    "rigid_mask": MASK_3D,
+    "flexible_mask": MASK_3D,
+    "paper_mask": PAPER_MASK,
+    "wig": OTHER,
+    "tattoo": OTHER,
+    "makeup": OTHER,
+}
+
+HQWMCA_FOLDER_TYPE = {
+    "Bonafide": 0,
+    "Mannequin": 2,
+    "Print": 3,
+    "Replay": 4,
+    "Rigidmask": 5,
+    "Flexiblemask": 6,
+    "Papermask": 7,
+}
