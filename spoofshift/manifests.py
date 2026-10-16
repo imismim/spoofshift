@@ -10,6 +10,8 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from spoofshift.data.video import expand_frames
+
 
 def split_subjects(
     subjects: list[str], val_fraction: float, seed: int
@@ -116,3 +118,25 @@ def build_test(
     df = df[~df["subject"].isin(dropped)].copy()
     df["role"] = "test"
     return cap_per_subject(df, max_per_subject, seed), dropped
+
+
+def build_video_test(
+    df: pd.DataFrame, include_groups: list[str], n_frames: pd.Series, k: int
+) -> pd.DataFrame:
+    """Build a frame-level test manifest from a video manifest, using every video.
+
+    No per-subject cap is applied: video datasets have few attack identities, and the
+    unequal weight of subjects is handled at the bootstrap stage.
+
+    Args:
+        df: One row per video with ``src_path`` and ``group`` columns.
+        include_groups: Groups kept for the protocols.
+        n_frames: Number of frames of each video, aligned with ``df``.
+        k: Frames sampled uniformly per video.
+
+    Returns:
+        One row per sampled frame with ``frame``, ``video`` and ``role = "test"``.
+    """
+    keep = df["group"].isin(include_groups).to_numpy()
+    frames = expand_frames(df[keep], n_frames[keep], k)
+    return frames.assign(role="test")

@@ -7,6 +7,7 @@ import pandas as pd
 from spoofshift.manifests import (
     build_test,
     build_trainval,
+    build_video_test,
     cap_per_subject,
     counts_table,
     split_subjects,
@@ -126,3 +127,18 @@ def test_build_test_reports_only_kept_groups() -> None:
     df = df[~((df["subject"] == "s0") & (df["group"] != "replay"))]
     _, dropped = build_test(df, ["live"], {}, seed=0, exclude_subjects={"s0"})
     assert dropped == []
+
+
+def test_build_video_test_filters_groups_and_expands_frames() -> None:
+    """Excluded groups are dropped before sampling; every kept video gets k frames."""
+    df = pd.DataFrame(
+        {
+            "src_path": ["a.mov", "b.mov", "c.mov"],
+            "group": ["live", "paper_mask", "mask_3d"],
+        }
+    )
+    out = build_video_test(df, ["live", "mask_3d"], pd.Series([60, 60, 60]), k=10)
+    assert len(out) == 20
+    assert set(out["video"]) == {"a.mov", "c.mov"}
+    assert set(out["role"]) == {"test"}
+    assert list(out.loc[out["video"] == "c.mov", "frame"])[:2] == [3, 9]

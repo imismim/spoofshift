@@ -6,3 +6,9 @@ celeba_spoof:
   protocols:
     P0: [print, replay]                   # source domain, seen attacks (A0)
     P1: [mask_3d]                         # source domain, unseen attack (A1)
+
+hq_wmca:
+  manifest: hq_wmca/test_crops.csv        # relative to manifests_root
+  protocols:
+    P2: [print, replay]                   # target domain, seen attacks (A0)
+    P3: [mask_3d]                         # target domain, unseen attack (A1): rigid + flexible masks
