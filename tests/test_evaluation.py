@@ -70,3 +70,12 @@ def test_extra_effects() -> None:
     assert np.isnan(out.loc["3dmad", "attack_target"])
     both = ev.extra_effects({"P0": 0.1, "P1": 0.3, "P2_x": 0.2, "P3_x": 0.6})
     assert both["attack_target"].iloc[0] == pytest.approx(0.4)
+
+
+def test_effects_accept_series() -> None:
+    """A row of a seed x protocol ACER table works like a dict."""
+    acer = pd.Series({"P0": 0.1, "P1": 0.3, "P2": 0.2, "P3": 0.5, "P2_oulu": 0.4})
+    assert ev.two_factor_effects(acer)["interaction"] == pytest.approx(0.1)
+    out = ev.extra_effects(acer)
+    assert list(out["dataset"]) == ["oulu"]
+    assert out["domain_seen"].iloc[0] == pytest.approx(0.3)

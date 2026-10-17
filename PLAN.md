@@ -40,7 +40,7 @@ Experiment freeze: 1 November 2026.
 - [x] CASIA-FASD and LCC-FASD dropped: only unofficial pre-cropped copies are available, without verifiable attack-type labels
 - [ ] `feat(data): add 3DMAD and CSMAD readers` (CSMAD: colour stream from .h5)
 - [ ] `data: add extra P2/P3 manifests and check reports`
-- [ ] `exp(m1): evaluate M1 on all protocols`
+- [x] `exp(m1): evaluate M1 on all protocols` (P3_csmad pending: rerun the eval notebook after CSMAD)
 
 ## Stage 3 — CNN models
 

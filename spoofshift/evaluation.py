@@ -113,6 +113,7 @@ def extra_effects(acer: Mapping[str, float]) -> pd.DataFrame:
         ``domain_unseen = E(P3_x) - E(P1)`` and ``attack_target = E(P3_x) - E(P2_x)``,
         NaN where the dataset lacks one of the protocols.
     """
+    acer = dict(acer)
     datasets = sorted(
         {p.split("_", 1)[1] for p in acer if p[:3] in ("P2_", "P3_") and "_" in p}
     )
