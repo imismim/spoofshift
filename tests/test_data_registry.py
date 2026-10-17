@@ -8,6 +8,7 @@ from spoofshift.data import (
     msu_mfsd,
     oulu_npu,
     replay_attack,
+    threedmad,
 )
 
 
@@ -18,4 +19,5 @@ def test_video_readers_registry() -> None:
         "replay_attack": replay_attack.load_videos,
         "oulu_npu": oulu_npu.load_videos,
         "msu_mfsd": msu_mfsd.load_videos,
+        "3dmad": threedmad.load_videos,
     }

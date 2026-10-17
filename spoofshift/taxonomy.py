@@ -33,6 +33,11 @@ README): ``OULU_ACCESS_TYPES`` maps it to a name (two printers and two displays)
 MSU-MFSD names the attack medium in every attack file name: ``printed_photo`` (an A3 print),
 ``ipad_video`` and ``iphone_video`` (video replay on a screen); ``MSU_ATTACK_TO_GROUP`` maps it
 to a group, with ``real`` for bona fide.
+
+3DMAD has no attack name in its files: sessions 1 and 2 are bona fide and session 3 holds
+the attacks with rigid resin masks by That's My Face, the same kind of mask as HQ-WMCA rigid
+masks of subtype 03. ``THREEDMAD_SESSION_TYPE`` maps the session to a type name, and
+``THREEDMAD_TYPE_TO_GROUP`` the name to a group.
 """
 
 from __future__ import annotations
@@ -165,3 +170,7 @@ MSU_ATTACK_TO_GROUP = {
     "ipad_video": REPLAY,
     "iphone_video": REPLAY,
 }
+
+THREEDMAD_SESSION_TYPE = {1: "live", 2: "live", 3: "rigid_mask"}
+
+THREEDMAD_TYPE_TO_GROUP = {"live": LIVE, "rigid_mask": MASK_3D}

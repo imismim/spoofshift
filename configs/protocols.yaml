@@ -27,3 +27,8 @@ msu_mfsd:
   manifest: msu_mfsd/test_crops.csv       # relative to manifests_root
   protocols:
     P2_msu_mfsd: [print, replay]          # extra target domain, seen attacks (A0)
+
+3dmad:
+  manifest: 3dmad/test_crops.csv          # relative to manifests_root
+  protocols:
+    P3_3dmad: [mask_3d]                   # extra target domain, unseen attack (A1): rigid masks

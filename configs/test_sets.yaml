@@ -20,3 +20,7 @@ oulu_npu:                                 # extra target domain: P2 only (no mas
 msu_mfsd:                                 # extra target domain: P2 only (no masks)
   root: msu_mfsd_root
   include_groups: [live, print, replay]
+
+3dmad:                                    # extra target domain: P3 only (masks, no 2D attacks)
+  root: threedmad_root
+  include_groups: [live, mask_3d]
