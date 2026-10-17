@@ -21,7 +21,8 @@ M2, M3a, M3b must differ only in the auxiliary target: same backbone, data, augm
 
 Datasets: CelebA-Spoof is the only training set (live + print + replay; paper masks excluded, 3D masks reserved
 for P1). Everything else is test-only: HQ-WMCA-RGB (main target domain, P2 and P3), Replay-Attack, OULU-NPU,
-CASIA-FASD, MSU-MFSD, LCC-FASD (extra P2), 3DMAD, CSMAD (extra P3; 3DMAD also validates pseudo-depth).
+MSU-MFSD (extra P2), 3DMAD, CSMAD (extra P3; 3DMAD also validates pseudo-depth). CASIA-FASD and LCC-FASD are not
+used: only unofficial pre-cropped copies were available, without verifiable attack-type labels.
 
 ## Non-negotiable experimental rules
 
