@@ -25,6 +25,10 @@ Replay-Attack names the attack instrument in every attack file name: ``print`` (
 printed on paper), ``mobile`` (an iPhone screen) and ``highdef`` (an iPad screen) showing a
 photo or a video. ``REPLAY_ATTACK_INSTRUMENT_TO_GROUP`` maps the instrument to a group; any
 image or video shown on a screen counts as replay, as in CelebA-Spoof and HQ-WMCA.
+
+OULU-NPU encodes the access type as the last field of every file name (see the database
+README): ``OULU_ACCESS_TYPES`` maps it to a name (two printers and two displays) and
+``OULU_TYPE_TO_GROUP`` to a group.
 """
 
 from __future__ import annotations
@@ -133,4 +137,20 @@ REPLAY_ATTACK_INSTRUMENT_TO_GROUP = {
     "print": PRINT,
     "mobile": REPLAY,
     "highdef": REPLAY,
+}
+
+OULU_ACCESS_TYPES = {
+    1: "live",
+    2: "print_1",
+    3: "print_2",
+    4: "replay_1",
+    5: "replay_2",
+}
+
+OULU_TYPE_TO_GROUP = {
+    "live": LIVE,
+    "print_1": PRINT,
+    "print_2": PRINT,
+    "replay_1": REPLAY,
+    "replay_2": REPLAY,
 }

@@ -17,3 +17,8 @@ replay_attack:
   manifest: replay_attack/test_crops.csv  # relative to manifests_root
   protocols:
     P2_replay_attack: [print, replay]     # extra target domain, seen attacks (A0)
+
+oulu_npu:
+  manifest: oulu_npu/test_crops.csv       # relative to manifests_root
+  protocols:
+    P2_oulu_npu: [print, replay]          # extra target domain, seen attacks (A0)

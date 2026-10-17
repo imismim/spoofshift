@@ -12,3 +12,7 @@ hq_wmca:                                  # main target domain: P2 and P3
 replay_attack:                            # extra target domain: P2 only (no masks)
   root: replay_attack_root
   include_groups: [live, print, replay]
+
+oulu_npu:                                 # extra target domain: P2 only (no masks)
+  root: oulu_npu_root
+  include_groups: [live, print, replay]
