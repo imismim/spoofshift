@@ -6,6 +6,7 @@ celeba_spoof_root: datasets/CelebA_Spoof
 hq_wmca_root: datasets/HQ_WMCA
 replay_attack_root: datasets/Replay-attack
 oulu_npu_root: datasets/OULU-NPU
+msu_mfsd_root: datasets/MSU-MFSD
 crops_root: crops            # face crops (never committed: dataset licences forbid redistribution)
 manifests_root: manifests    # file lists and labels (small, safe to commit)
 reports_root: reports        # QC reports and contact sheets (git-ignored: contain face images)

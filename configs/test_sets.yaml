@@ -16,3 +16,7 @@ replay_attack:                            # extra target domain: P2 only (no mas
 oulu_npu:                                 # extra target domain: P2 only (no masks)
   root: oulu_npu_root
   include_groups: [live, print, replay]
+
+msu_mfsd:                                 # extra target domain: P2 only (no masks)
+  root: msu_mfsd_root
+  include_groups: [live, print, replay]

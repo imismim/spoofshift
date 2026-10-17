@@ -29,6 +29,10 @@ image or video shown on a screen counts as replay, as in CelebA-Spoof and HQ-WMC
 OULU-NPU encodes the access type as the last field of every file name (see the database
 README): ``OULU_ACCESS_TYPES`` maps it to a name (two printers and two displays) and
 ``OULU_TYPE_TO_GROUP`` to a group.
+
+MSU-MFSD names the attack medium in every attack file name: ``printed_photo`` (an A3 print),
+``ipad_video`` and ``iphone_video`` (video replay on a screen); ``MSU_ATTACK_TO_GROUP`` maps it
+to a group, with ``real`` for bona fide.
 """
 
 from __future__ import annotations
@@ -153,4 +157,11 @@ OULU_TYPE_TO_GROUP = {
     "print_2": PRINT,
     "replay_1": REPLAY,
     "replay_2": REPLAY,
+}
+
+MSU_ATTACK_TO_GROUP = {
+    "real": LIVE,
+    "printed_photo": PRINT,
+    "ipad_video": REPLAY,
+    "iphone_video": REPLAY,
 }

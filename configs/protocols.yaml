@@ -22,3 +22,8 @@ oulu_npu:
   manifest: oulu_npu/test_crops.csv       # relative to manifests_root
   protocols:
     P2_oulu_npu: [print, replay]          # extra target domain, seen attacks (A0)
+
+msu_mfsd:
+  manifest: msu_mfsd/test_crops.csv       # relative to manifests_root
+  protocols:
+    P2_msu_mfsd: [print, replay]          # extra target domain, seen attacks (A0)

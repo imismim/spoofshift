@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from spoofshift.data import VIDEO_READERS, hq_wmca, oulu_npu, replay_attack
+from spoofshift.data import (
+    VIDEO_READERS,
+    hq_wmca,
+    msu_mfsd,
+    oulu_npu,
+    replay_attack,
+)
 
 
 def test_video_readers_registry() -> None:
@@ -11,4 +17,5 @@ def test_video_readers_registry() -> None:
         "hq_wmca": hq_wmca.load_videos,
         "replay_attack": replay_attack.load_videos,
         "oulu_npu": oulu_npu.load_videos,
+        "msu_mfsd": msu_mfsd.load_videos,
     }
