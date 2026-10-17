@@ -4,6 +4,10 @@ Consecutive frames of a short presentation video are strongly correlated, so onl
 frames per video are used, sampled uniformly in time. A frame manifest keeps ``src_path``
 pointing to the video and adds the frame index in ``frame``; the crop pipeline reads the
 frame from the video directly, so no intermediate image files are written.
+
+Besides ordinary video files, frames can come from HDF5 files that store the colour stream
+as an array (3DMAD): the first dataset named in ``HDF5_COLOR_KEYS`` is read, with the layout
+``(frames, 3, height, width)`` in RGB order, and returned as BGR like OpenCV video frames.
 """
 
 from __future__ import annotations
@@ -12,8 +16,29 @@ from collections.abc import Iterable
 from pathlib import Path
 
 import cv2
+import h5py
 import numpy as np
 import pandas as pd
+
+HDF5_SUFFIXES = (".hdf5", ".h5")
+HDF5_COLOR_KEYS = ("Color_Data",)
+
+
+def is_hdf5(path: str | Path) -> bool:
+    """Whether a source file is an HDF5 colour stream rather than a video file."""
+    return Path(path).suffix.lower() in HDF5_SUFFIXES
+
+
+def _hdf5_color(f: h5py.File) -> h5py.Dataset:
+    """The colour-stream dataset of an open HDF5 file.
+
+    Raises:
+        KeyError: If none of :data:`HDF5_COLOR_KEYS` is present.
+    """
+    for key in HDF5_COLOR_KEYS:
+        if key in f:
+            return f[key]
+    raise KeyError(f"no colour stream {HDF5_COLOR_KEYS} in {f.filename}")
 
 
 def sample_frame_indices(n_frames: int, k: int) -> list[int]:
@@ -41,6 +66,12 @@ def sample_frame_indices(n_frames: int, k: int) -> list[int]:
 
 def count_frames(path: str | Path) -> int:
     """Number of frames reported by the video container (0 when it cannot be opened)."""
+    if is_hdf5(path):
+        try:
+            with h5py.File(path, "r") as f:
+                return int(_hdf5_color(f).shape[0])
+        except (OSError, KeyError):
+            return 0
     cap = cv2.VideoCapture(str(path))
     try:
         return int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if cap.isOpened() else 0
@@ -51,11 +82,11 @@ def count_frames(path: str | Path) -> int:
 def read_frames(path: str | Path, indices: Iterable[int]) -> dict[int, np.ndarray]:
     """Read selected frames of a video as BGR arrays.
 
-    Frames are decoded sequentially up to the largest index, which is exact for every
-    codec, unlike seeking.
+    Video frames are decoded sequentially up to the largest index, which is exact for every
+    codec, unlike seeking; HDF5 frames are read directly by index.
 
     Args:
-        path: Video file.
+        path: Video file or HDF5 colour stream.
         indices: Frame indices to keep.
 
     Returns:
@@ -65,6 +96,8 @@ def read_frames(path: str | Path, indices: Iterable[int]) -> dict[int, np.ndarra
     out: dict[int, np.ndarray] = {}
     if not wanted:
         return out
+    if is_hdf5(path):
+        return _read_hdf5_frames(path, wanted)
     last = max(wanted)
     cap = cv2.VideoCapture(str(path))
     try:
@@ -79,6 +112,20 @@ def read_frames(path: str | Path, indices: Iterable[int]) -> dict[int, np.ndarra
     finally:
         cap.release()
     return out
+
+
+def _read_hdf5_frames(path: str | Path, wanted: set[int]) -> dict[int, np.ndarray]:
+    """Read frames of an HDF5 colour stream as contiguous BGR ``(height, width, 3)`` arrays."""
+    with h5py.File(path, "r") as f:
+        color = _hdf5_color(f)
+        idx = sorted(i for i in wanted if 0 <= i < color.shape[0])
+        if not idx:
+            return {}
+        frames = color[idx]
+    return {
+        i: np.ascontiguousarray(fr.transpose(1, 2, 0)[:, :, ::-1])
+        for i, fr in zip(idx, frames)
+    }
 
 
 def expand_frames(df: pd.DataFrame, n_frames: pd.Series, k: int) -> pd.DataFrame:

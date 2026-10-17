@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import cv2
+import h5py
 import numpy as np
 import pandas as pd
 import pytest
@@ -71,3 +72,39 @@ def test_expand_frames() -> None:
     assert out["frame"].dtype.kind == "i"
     assert (out["src_path"] == out["video"]).all()
     assert list(out.loc[out["video"] == "a.mov", "label"].unique()) == [0]
+
+
+@pytest.fixture
+def hdf5_stream(tmp_path: Path) -> Path:
+    """A 5-frame HDF5 colour stream in the 3DMAD layout (frames, RGB, height, width)."""
+
+    color = np.zeros((5, 3, 4, 6), dtype=np.uint8)
+    for i in range(5):
+        color[i, 0] = 10 * i
+        color[i, 2] = 200
+    path = tmp_path / "01_01_01.hdf5"
+    with h5py.File(path, "w") as f:
+        f.create_dataset("Color_Data", data=color)
+        f.create_dataset("Depth_Data", data=np.zeros((5, 1, 4, 6), dtype=np.uint16))
+    return path
+
+
+def test_hdf5_count_and_read(hdf5_stream: Path) -> None:
+    """HDF5 frames are counted and returned as BGR height x width x 3 arrays."""
+    assert vd.is_hdf5(hdf5_stream)
+    assert vd.count_frames(hdf5_stream) == 5
+    out = vd.read_frames(hdf5_stream, [4, 1, 9])
+    assert sorted(out) == [1, 4]
+    assert out[4].shape == (4, 6, 3)
+    assert out[4].flags["C_CONTIGUOUS"]
+    assert (out[4][:, :, 2] == 40).all()
+    assert (out[4][:, :, 0] == 200).all()
+
+
+def test_hdf5_without_colour_stream(tmp_path: Path) -> None:
+    """A file without a known colour dataset counts as zero frames."""
+
+    path = tmp_path / "x.h5"
+    with h5py.File(path, "w") as f:
+        f.create_dataset("Other", data=np.zeros(3))
+    assert vd.count_frames(path) == 0
