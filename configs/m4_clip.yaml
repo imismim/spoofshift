@@ -1,6 +1,7 @@
 # M4: frozen CLIP ViT-B/16 image features + a light adapter (alpha = 0 is a linear probe).
 
-name: M4_clip
+name: M4_clip                      # adapter with alpha chosen on validation
+linear_probe_name: M4_linear_probe # alpha = 0, reported as its own model
 seeds: [0, 1, 2]
 
 features:
@@ -10,7 +11,6 @@ features:
 adapter:
   reduction: 4                     # bottleneck 512 -> 128 -> 512
   alpha_grid: [0.2, 0.5, 0.8]      # residual ratio chosen on validation AUC (seed 0)
-  # alpha = 0 (linear probe) is trained and reported as its own model, M4_linear_probe
 
 loader:
   batch_size: 256
