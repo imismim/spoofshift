@@ -1,0 +1,5 @@
+# M2: MobileNetV2 with a binary head only. Everything else comes from configs/cnn_common.yaml,
+# shared with M3a and M3b, which differ from M2 only in the auxiliary target.
+
+name: M2_mobilenet
+aux_target: null                   # M3a: binary_map, M3b: pseudo_depth
