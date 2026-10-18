@@ -1,0 +1,6 @@
+# Pseudo-depth targets of M3b (scripts/make_pseudo_depth.py), computed on the face crops.
+
+model: depth-anything/Depth-Anything-V2-Small-hf   # relative depth; nearer = larger value
+store_size: 112                    # maps are saved as float16 112 x 112 .npy; the M3b head is 14 x 14
+batch_size: 32
+groups: [live]                     # attacks get an all-zero target and need no depth map
