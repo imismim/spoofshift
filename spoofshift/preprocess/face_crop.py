@@ -137,6 +137,19 @@ class CropResult:
     pad_fraction: float
 
 
+def square_box(box: Box, margin: float) -> tuple[int, int, int, int]:
+    """Integer square ``(x0, y0, x1, y1)`` around the box centre, side ``margin * max(w, h)``.
+
+    The square may extend beyond the image; :func:`square_crop` pads that part.
+    """
+    x1, y1, x2, y2 = box
+    cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+    side = max(x2 - x1, y2 - y1) * margin
+    sx0, sy0 = round(float(cx - side / 2)), round(float(cy - side / 2))
+    side_px = round(float(side))
+    return sx0, sy0, sx0 + side_px, sy0 + side_px
+
+
 def square_crop(image: np.ndarray, box: Box, margin: float, size: int) -> CropResult:
     """Crop a square around the box centre and resize it.
 
@@ -153,12 +166,7 @@ def square_crop(image: np.ndarray, box: Box, margin: float, size: int) -> CropRe
         The crop with its square and padding share.
     """
     h, w = image.shape[:2]
-    x1, y1, x2, y2 = box
-    cx, cy = (x1 + x2) / 2.0, (y1 + y2) / 2.0
-    side = max(x2 - x1, y2 - y1) * margin
-    sx0, sy0 = round(float(cx - side / 2)), round(float(cy - side / 2))
-    side_px = round(float(side))
-    sx1, sy1 = sx0 + side_px, sy0 + side_px
+    sx0, sy0, sx1, sy1 = square_box(box, margin)
 
     pad_l, pad_t = max(0, -sx0), max(0, -sy0)
     pad_r, pad_b = max(0, sx1 - w), max(0, sy1 - h)

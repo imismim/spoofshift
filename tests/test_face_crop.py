@@ -91,3 +91,11 @@ def test_read_celeba_reference_box_invalid(tmp_path: Path, content: str | None) 
     if content is not None:
         (tmp_path / "000001_BB.txt").write_text(content)
     assert fc.read_celeba_reference_box(img, (224, 224, 3)) is None
+
+
+def test_square_box_matches_square_crop() -> None:
+    """square_crop uses exactly the square of square_box."""
+    box = (80.4, 30.6, 120.2, 70.9)
+    assert fc.square_box(box, 1.3) == fc.square_crop(_image(), box, 1.3, 32).square
+    x0, y0, x1, y1 = fc.square_box((0, 0, 10, 20), 1.5)
+    assert x1 - x0 == y1 - y0 == 30

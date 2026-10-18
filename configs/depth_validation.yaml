@@ -1,0 +1,8 @@
+# Validation of the pseudo-depth targets against Kinect depth on 3DMAD
+# (notebooks/04_m3b_depth_validation.ipynb).
+
+kinect_invalid: [0, 2047]          # raw 11-bit Kinect values that mean "no depth"
+shift:                             # the Kinect depth is not registered to the colour frame
+  max_px: 48                       # search range of the depth offset, pixels in both axes
+  step_px: 2
+  near_quantile: 0.15              # nearest 15 % of valid depth pixels form the "near" region

@@ -1,7 +1,8 @@
 """Compute pseudo-depth maps with Depth Anything V2 for the crops of a manifest.
 
 Only crops of the groups in configs/depth.yaml (bona fide) with ``status == "ok"`` are
-processed; attacks get an all-zero target in M3b. Maps are written to
+processed; attacks get an all-zero target in M3b. ``--groups`` overrides the groups, e.g.
+to compute maps for the 3DMAD masks when validating pseudo-depth. Maps are written to
 <cache_root>/depth/<crop_path>.npy; existing maps are skipped, so an interrupted run resumes.
 
 Usage:
@@ -38,19 +39,24 @@ def main() -> None:
     ap.add_argument("--config", type=Path, default=REPO_ROOT / "configs" / "depth.yaml")
     ap.add_argument("--device", default="auto", help="auto, cuda, mps or cpu")
     ap.add_argument("--limit", type=int, default=None, help="process at most N crops")
+    ap.add_argument(
+        "--groups",
+        nargs="+",
+        default=None,
+        help="override the groups of the config, e.g. live mask_3d for validation",
+    )
     args = ap.parse_args()
     cfg = load_yaml(args.config)
     depth_root = paths["cache_root"] / "depth"
 
     df = pd.read_csv(resolve_path(args.manifest))
-    df = df[(df["status"] == "ok") & df["group"].isin(cfg["groups"])]
+    groups = args.groups or cfg["groups"]
+    df = df[(df["status"] == "ok") & df["group"].isin(groups)]
     todo = [p for p in df["crop_path"] if not depth_file(depth_root, p).is_file()]
     if args.limit:
         todo = todo[: args.limit]
     device = torch_device(args.device)
-    print(
-        f"{len(df)} crops in groups {cfg['groups']}; {len(todo)} to process on {device}"
-    )
+    print(f"{len(df)} crops in groups {groups}; {len(todo)} to process on {device}")
     if not todo:
         return
 
