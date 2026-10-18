@@ -6,11 +6,12 @@ import csv
 import json
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
 
-from spoofshift.results import RUN_COLUMNS, log_run
+from spoofshift.results import RUN_COLUMNS, log_run, save_figure, save_table
 
 METRICS = {
     "n_bona_fide": 10,
@@ -138,3 +139,41 @@ def test_save_scores_round_trip_edge_cases(tmp_path: Path) -> None:
     s = np.array([12.345678912345, -0.000123456789])
     save_scores("M4", 0, "P3_csmad", df, s, root=tmp_path)
     save_scores("M4", 0, "P3_csmad", df, s, root=tmp_path)
+
+
+def test_save_table_writes_section_folder_and_overwrites(tmp_path: Path) -> None:
+    """Tables go to <section>/tables/<name>.csv with the index and are replaced on rerun."""
+    df = pd.DataFrame(
+        {"acer": [0.1234567, 0.5]}, index=pd.Index(["P0", "P1"], name="p")
+    )
+    path = save_table(df, "analysis", "protocols", float_format="%.3f", root=tmp_path)
+    assert path == tmp_path / "analysis" / "tables" / "protocols.csv"
+    assert path.read_text().splitlines() == ["p,acer", "P0,0.123", "P1,0.500"]
+    save_table(df.iloc[:1], "analysis", "protocols", root=tmp_path)
+    assert len(pd.read_csv(path)) == 1
+
+
+@pytest.mark.parametrize(
+    ("section", "name"),
+    [("scores", "x"), ("../up", "x"), ("analysis", "a/b"), ("analysis", ".hidden")],
+)
+def test_save_table_rejects_bad_names(tmp_path: Path, section: str, name: str) -> None:
+    """Reserved sections and names with path parts are refused."""
+    with pytest.raises(ValueError):
+        save_table(pd.DataFrame({"a": [1]}), section, name, root=tmp_path)
+
+
+def test_save_figure_is_reproducible(tmp_path: Path) -> None:
+    """Every format is written, and saving the same figure twice gives the same bytes."""
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [1, 0])
+    first = save_figure(fig, "analysis", "line", formats=("pdf", "png"), root=tmp_path)
+    assert [p.name for p in first] == ["line.pdf", "line.png"]
+    assert all(p.parent == tmp_path / "analysis" / "figures" for p in first)
+    before = [p.read_bytes() for p in first]
+    save_figure(fig, "analysis", "line", formats=("pdf", "png"), root=tmp_path)
+    assert [p.read_bytes() for p in first] == before
+    plt.close(fig)

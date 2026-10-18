@@ -8,6 +8,12 @@ only its header is read (to check the schema), and existing rows are never rewri
 crop with its subject and group, for the subject-level bootstrap. A score file is written
 once; saving it again is accepted only with identical scores, which also catches a model
 that was retrained by accident.
+
+``results/<section>/tables/<name>.csv`` and ``results/<section>/figures/<name>.<format>`` hold
+the tables and figures a notebook derives from the run log and the scores, one section per
+notebook (for example ``analysis``). Unlike the run log they are rebuilt and overwritten on
+every run; figures are saved without timestamps so that an unchanged figure gives an
+unchanged file.
 """
 
 from __future__ import annotations
@@ -16,6 +22,7 @@ import csv
 import gzip
 import io
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -28,6 +35,9 @@ from spoofshift.metrics import METRIC_KEYS
 
 RUNS_CSV = REPO_ROOT / "results" / "runs.csv"
 SCORES_ROOT = REPO_ROOT / "results" / "scores"
+RESULTS_ROOT = REPO_ROOT / "results"
+RESERVED_SECTIONS = ("scores",)
+NAME_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 SCORE_COLUMNS = ("crop_path", "subject", "presenter", "video", "group", "label")
 SCORE_FORMAT = "%.9g"
 
@@ -161,3 +171,102 @@ def load_scores(
 ) -> pd.DataFrame:
     """Read the per-sample scores of one evaluation."""
     return pd.read_csv(scores_file(model, seed, protocol, root))
+
+
+def output_dir(section: str, kind: str, root: Path = RESULTS_ROOT) -> Path:
+    """Folder ``<root>/<section>/<kind>`` of a notebook's derived outputs, created if needed.
+
+    Args:
+        section: Notebook section, e.g. ``"analysis"`` or a model name.
+        kind: ``"tables"`` or ``"figures"``.
+        root: Results folder.
+
+    Returns:
+        The folder.
+
+    Raises:
+        ValueError: If the section is reserved or not a plain name, or the kind is unknown.
+    """
+    if kind not in ("tables", "figures"):
+        raise ValueError(f"unknown output kind: {kind}")
+    if section in RESERVED_SECTIONS or not NAME_PATTERN.fullmatch(section):
+        raise ValueError(f"invalid results section: {section!r}")
+    path = Path(root) / section / kind
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _check_name(name: str) -> None:
+    """Reject file names that are empty, hidden or contain a path separator."""
+    if not NAME_PATTERN.fullmatch(name):
+        raise ValueError(f"invalid output name: {name!r}")
+
+
+def save_table(
+    df: pd.DataFrame,
+    section: str,
+    name: str,
+    float_format: str | None = None,
+    root: Path = RESULTS_ROOT,
+) -> Path:
+    """Write a derived table to ``<root>/<section>/tables/<name>.csv``, replacing it.
+
+    Args:
+        df: The table; its index is written as well.
+        section: Notebook section.
+        name: File name without extension.
+        float_format: Format of floats, e.g. ``"%.4f"``; full precision when omitted.
+        root: Results folder.
+
+    Returns:
+        The written file.
+    """
+    _check_name(name)
+    path = output_dir(section, "tables", root) / f"{name}.csv"
+    df.to_csv(path, float_format=float_format)
+    return path
+
+
+def save_figure(
+    fig: Any,
+    section: str,
+    name: str,
+    formats: tuple[str, ...] | list[str] = ("pdf", "png"),
+    dpi: float | None = None,
+    root: Path = RESULTS_ROOT,
+) -> list[Path]:
+    """Write a matplotlib figure to ``<root>/<section>/figures/<name>.<format>``.
+
+    PDF and PNG files are written without creation dates or software tags, so re-running a
+    notebook does not change an unchanged figure.
+
+    Args:
+        fig: A ``matplotlib.figure.Figure``.
+        section: Notebook section.
+        name: File name without extension.
+        formats: Output formats, e.g. ``("pdf", "png")``.
+        dpi: Resolution of raster formats; matplotlib's default when omitted.
+        root: Results folder.
+
+    Returns:
+        The written files, one per format.
+    """
+    _check_name(name)
+    folder = output_dir(section, "figures", root)
+    stripped = {
+        "pdf": {"CreationDate": None, "Producer": None, "Creator": None},
+        "png": {"Software": None},
+        "svg": {"Date": None, "Creator": None},
+    }
+    paths = []
+    for fmt in formats:
+        path = folder / f"{name}.{fmt}"
+        fig.savefig(
+            path,
+            format=fmt,
+            dpi=dpi,
+            bbox_inches="tight",
+            metadata=stripped.get(fmt),
+        )
+        paths.append(path)
+    return paths
