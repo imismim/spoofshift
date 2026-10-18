@@ -28,6 +28,9 @@ schedule:
   epochs: 10                       # provisional; revised after the speed benchmark
   warmup_epochs: 1                 # linear warm-up, then cosine decay to zero
 
+loss:
+  aux_weight: 1.0                  # L = BCE(logit, y) + aux_weight * MSE(map, target); M2 has no map
+
 selection:
   metric: auc                      # checkpoint with the best validation AUC (threshold-free)
 
