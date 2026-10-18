@@ -8,3 +8,10 @@ bootstrap:
     source: [P0, P1]               # CelebA-Spoof test subjects
     target: [P2, P3]               # HQ-WMCA subjects
   units: [subject, presenter]      # main unit and the sensitivity check for HQ-WMCA attacks
+  metrics: [acer, auc_error, eer]  # ACER at the frozen threshold; worst-group 1 - AUC and EER are threshold-free
+
+output:
+  section: analysis                # results/analysis/{tables,figures}
+  float_format: "%.4f"
+  figure_formats: [pdf, png]       # pdf for the thesis, png for a quick look
+  dpi: 200
