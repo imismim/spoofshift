@@ -51,7 +51,7 @@ Experiment freeze: 1 November 2026.
 - [x] `exp(m3a): runs`
 - [x] `feat(depth): generate pseudo-depth with Depth Anything V2`
 - [x] `exp(depth): validate pseudo-depth on 3DMAD`
-- [ ] `exp(m3b): runs` (training and validation done; evaluation pending)
+- [x] `exp(m3b): runs`
 
 ## Stage 4 — CLIP model
 
