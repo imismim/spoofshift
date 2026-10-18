@@ -49,7 +49,7 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(m3): add map head and binary-map target`
 - [ ] `exp(m3a): runs`
 - [x] `feat(depth): generate pseudo-depth with Depth Anything V2`
-- [ ] `exp(depth): validate pseudo-depth on 3DMAD`
+- [x] `exp(depth): validate pseudo-depth on 3DMAD`
 - [ ] `exp(m3b): runs`
 
 ## Stage 4 — CLIP model
