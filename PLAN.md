@@ -54,8 +54,8 @@ Experiment freeze: 1 November 2026.
 
 ## Stage 4 — CLIP model
 
-- [ ] `feat(m4): add frozen CLIP ViT-B/16 feature cache`
-- [ ] `feat(m4): add CLIP-Adapter and linear probe (alpha = 0)`
+- [x] `feat(m4): add frozen CLIP ViT-B/16 feature cache`
+- [x] `feat(m4): add CLIP-Adapter and linear probe (alpha = 0)`
 - [ ] `exp(m4): add notebook and runs`
 
 ## Stage 5 — analysis (allowed after the freeze)

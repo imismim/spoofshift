@@ -6,3 +6,26 @@ seeds: [0, 1, 2]
 features:
   model: openai/clip-vit-base-patch16   # frozen; projected image embedding, 512-d, L2-normalised
   batch_size: 128
+
+adapter:
+  reduction: 4                     # bottleneck 512 -> 128 -> 512
+  alpha_grid: [0.2, 0.5, 0.8]      # residual ratio chosen on validation AUC (seed 0)
+  # alpha = 0 (linear probe) is trained and reported as its own model, M4_linear_probe
+
+loader:
+  batch_size: 256
+  num_workers: 0                   # features are in memory
+
+optimizer:
+  lr: 1.0e-3                       # AdamW
+  weight_decay: 1.0e-4
+
+schedule:
+  epochs: 20
+  warmup_epochs: 1
+
+loss:
+  aux_weight: 0.0                  # no auxiliary map
+
+threshold:
+  bpcer: 0.01
