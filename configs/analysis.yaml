@@ -11,7 +11,4 @@ bootstrap:
   metrics: [acer, auc_error, eer]  # ACER at the frozen threshold; worst-group 1 - AUC and EER are threshold-free
 
 output:
-  section: analysis                # results/analysis/{tables,figures}
-  float_format: "%.4f"
-  figure_formats: [pdf, png]       # pdf for the thesis, png for a quick look
-  dpi: 200
+  section: analysis                # results/analysis/{tables,figures}; formats in configs/outputs.yaml

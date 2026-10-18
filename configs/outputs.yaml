@@ -1,0 +1,5 @@
+# Format of the tables and figures that notebooks save under results/<section>/ (spoofshift.results).
+
+float_format: "%.4f"
+figure_formats: [pdf, png]         # pdf for the thesis, png for a quick look
+dpi: 200
