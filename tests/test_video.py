@@ -108,3 +108,25 @@ def test_hdf5_without_colour_stream(tmp_path: Path) -> None:
     with h5py.File(path, "w") as f:
         f.create_dataset("Other", data=np.zeros(3))
     assert vd.count_frames(path) == 0
+
+
+def test_hdf5_per_frame_group(tmp_path: Path) -> None:
+    """Per-frame datasets in a group are ordered by name and returned as BGR."""
+    path = tmp_path / "A_gen_i0_061.h5"
+    with h5py.File(path, "w") as f:
+        g = f.create_group("data/sr300/color")
+        for i, name in enumerate(["16_37_01_300", "16_37_01_151", "16_37_02_000"]):
+            frame = np.zeros((4, 2, 3), dtype=np.uint8)
+            frame[:, :, 0] = 50 + i
+            frame[:, :, 2] = 7
+            g.create_dataset(name, data=frame)
+        f.create_group("data/sr300/depth").create_dataset(
+            "16_37_01_151", data=np.zeros((2, 2))
+        )
+    assert vd.count_frames(path) == 3
+    out = vd.read_frames(path, [0, 2, 5])
+    assert sorted(out) == [0, 2]
+    assert out[0].shape == (4, 2, 3)
+    assert (out[0][:, :, 2] == 51).all()
+    assert (out[2][:, :, 2] == 52).all()
+    assert (out[0][:, :, 0] == 7).all()

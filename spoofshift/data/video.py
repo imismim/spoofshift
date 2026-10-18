@@ -5,9 +5,13 @@ frames per video are used, sampled uniformly in time. A frame manifest keeps ``s
 pointing to the video and adds the frame index in ``frame``; the crop pipeline reads the
 frame from the video directly, so no intermediate image files are written.
 
-Besides ordinary video files, frames can come from HDF5 files that store the colour stream
-as an array (3DMAD): the first dataset named in ``HDF5_COLOR_KEYS`` is read, with the layout
-``(frames, 3, height, width)`` in RGB order, and returned as BGR like OpenCV video frames.
+Besides ordinary video files, frames can come from HDF5 files with a colour stream at the
+first path of ``HDF5_COLOR_KEYS`` that exists. Two layouts are supported, both in RGB order
+and returned as BGR like OpenCV video frames:
+
+* one dataset of shape ``(frames, 3, height, width)`` (3DMAD, ``Color_Data``);
+* a group with one ``(height, width, 3)`` dataset per frame, named by its timestamp, so the
+  sorted names give the frame order (CSMAD, ``data/sr300/color``).
 """
 
 from __future__ import annotations
@@ -21,7 +25,7 @@ import numpy as np
 import pandas as pd
 
 HDF5_SUFFIXES = (".hdf5", ".h5")
-HDF5_COLOR_KEYS = ("Color_Data",)
+HDF5_COLOR_KEYS = ("Color_Data", "data/sr300/color")
 
 
 def is_hdf5(path: str | Path) -> bool:
@@ -29,8 +33,8 @@ def is_hdf5(path: str | Path) -> bool:
     return Path(path).suffix.lower() in HDF5_SUFFIXES
 
 
-def _hdf5_color(f: h5py.File) -> h5py.Dataset:
-    """The colour-stream dataset of an open HDF5 file.
+def _hdf5_color(f: h5py.File) -> h5py.Dataset | h5py.Group:
+    """The colour stream of an open HDF5 file: one dataset, or a group of frame datasets.
 
     Raises:
         KeyError: If none of :data:`HDF5_COLOR_KEYS` is present.
@@ -69,7 +73,10 @@ def count_frames(path: str | Path) -> int:
     if is_hdf5(path):
         try:
             with h5py.File(path, "r") as f:
-                return int(_hdf5_color(f).shape[0])
+                color = _hdf5_color(f)
+                if isinstance(color, h5py.Group):
+                    return len(_frame_names(color))
+                return int(color.shape[0])
         except (OSError, KeyError):
             return 0
     cap = cv2.VideoCapture(str(path))
@@ -114,10 +121,22 @@ def read_frames(path: str | Path, indices: Iterable[int]) -> dict[int, np.ndarra
     return out
 
 
+def _frame_names(group: h5py.Group) -> list[str]:
+    """Names of the frame datasets of a per-frame colour group, in time order."""
+    return sorted(k for k, v in group.items() if isinstance(v, h5py.Dataset))
+
+
 def _read_hdf5_frames(path: str | Path, wanted: set[int]) -> dict[int, np.ndarray]:
     """Read frames of an HDF5 colour stream as contiguous BGR ``(height, width, 3)`` arrays."""
     with h5py.File(path, "r") as f:
         color = _hdf5_color(f)
+        if isinstance(color, h5py.Group):
+            names = _frame_names(color)
+            return {
+                i: np.ascontiguousarray(color[names[i]][()][:, :, ::-1])
+                for i in sorted(wanted)
+                if 0 <= i < len(names)
+            }
         idx = sorted(i for i in wanted if 0 <= i < color.shape[0])
         if not idx:
             return {}
