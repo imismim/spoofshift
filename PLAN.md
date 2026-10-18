@@ -46,7 +46,7 @@ Experiment freeze: 1 November 2026.
 
 - [x] `feat(train): add dataset, augmentations and training loop` (shared by M2/M3a/M3b)
 - [x] `feat(m2): add MobileNetV2 classifier`
-- [ ] `exp(m2): add notebook and runs` (training and validation done; evaluation pending)
+- [x] `exp(m2): add notebook and runs`
 - [x] `feat(m3): add map head and binary-map target`
 - [ ] `exp(m3a): runs`
 - [x] `feat(depth): generate pseudo-depth with Depth Anything V2`
