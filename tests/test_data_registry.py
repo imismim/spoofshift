@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from spoofshift.data import (
     VIDEO_READERS,
+    csmad,
     hq_wmca,
     msu_mfsd,
     oulu_npu,
@@ -20,4 +21,5 @@ def test_video_readers_registry() -> None:
         "oulu_npu": oulu_npu.load_videos,
         "msu_mfsd": msu_mfsd.load_videos,
         "3dmad": threedmad.load_videos,
+        "csmad": csmad.load_videos,
     }

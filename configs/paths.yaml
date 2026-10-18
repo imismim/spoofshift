@@ -8,6 +8,7 @@ replay_attack_root: datasets/Replay-attack
 oulu_npu_root: datasets/OULU-NPU
 msu_mfsd_root: datasets/MSU-MFSD
 threedmad_root: datasets/3DMAD
+csmad_root: datasets/CSMAD   # large, usually on an external drive: override in paths.local.yaml
 crops_root: crops            # face crops (never committed: dataset licences forbid redistribution)
 manifests_root: manifests    # file lists and labels (small, safe to commit)
 reports_root: reports        # QC reports and contact sheets (git-ignored: contain face images)

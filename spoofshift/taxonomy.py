@@ -38,6 +38,10 @@ to a group, with ``real`` for bona fide.
 the attacks with rigid resin masks by That's My Face, the same kind of mask as HQ-WMCA rigid
 masks of subtype 03. ``THREEDMAD_SESSION_TYPE`` maps the session to a type name, and
 ``THREEDMAD_TYPE_TO_GROUP`` the name to a group.
+
+CSMAD attacks are all custom silicone masks, worn by a person or placed on a stand; like the
+HQ-WMCA silicone masks they are ``flexible_mask``, a 3D mask. ``CSMAD_TYPE_TO_GROUP`` maps the
+type name to a group.
 """
 
 from __future__ import annotations
@@ -174,3 +178,5 @@ MSU_ATTACK_TO_GROUP = {
 THREEDMAD_SESSION_TYPE = {1: "live", 2: "live", 3: "rigid_mask"}
 
 THREEDMAD_TYPE_TO_GROUP = {"live": LIVE, "rigid_mask": MASK_3D}
+
+CSMAD_TYPE_TO_GROUP = {"live": LIVE, "flexible_mask": MASK_3D}

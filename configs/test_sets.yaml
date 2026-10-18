@@ -24,3 +24,7 @@ msu_mfsd:                                 # extra target domain: P2 only (no mas
 3dmad:                                    # extra target domain: P3 only (masks, no 2D attacks)
   root: threedmad_root
   include_groups: [live, mask_3d]
+
+csmad:                                    # extra target domain: P3 only (silicone masks)
+  root: csmad_root
+  include_groups: [live, mask_3d]

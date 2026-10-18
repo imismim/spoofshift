@@ -38,7 +38,7 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(protocols): build HQ-WMCA test manifest` → `data: add P2/P3 HQ-WMCA manifests`
 - [x] `feat(data): add Replay-Attack, OULU-NPU, MSU-MFSD readers` (one commit each)
 - [x] CASIA-FASD and LCC-FASD dropped: only unofficial pre-cropped copies are available, without verifiable attack-type labels
-- [ ] `feat(data): add 3DMAD and CSMAD readers` (CSMAD: colour stream from .h5)
+- [x] `feat(data): add 3DMAD and CSMAD readers` (CSMAD: colour stream from .h5)
 - [ ] `data: add extra P2/P3 manifests and check reports`
 - [x] `exp(m1): evaluate M1 on all protocols` (P3_csmad pending: rerun the eval notebook after CSMAD)
 

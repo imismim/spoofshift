@@ -32,3 +32,8 @@ msu_mfsd:
   manifest: 3dmad/test_crops.csv          # relative to manifests_root
   protocols:
     P3_3dmad: [mask_3d]                   # extra target domain, unseen attack (A1): rigid masks
+
+csmad:
+  manifest: csmad/test_crops.csv          # relative to manifests_root
+  protocols:
+    P3_csmad: [mask_3d]                   # extra target domain, unseen attack (A1): silicone masks
