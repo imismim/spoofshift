@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from spoofshift.results import RUN_COLUMNS, log_run
@@ -77,3 +78,63 @@ def test_log_run_serialises_numpy_in_config(tmp_path: Path) -> None:
     path = tmp_path / "runs.csv"
     log_run("M1", 0, "P0", METRICS, {"C": np.int64(5)}, path=path)
     assert json.loads(_rows(path)[0]["config"]) == {"C": "5"}
+
+
+def _scored() -> tuple[pd.DataFrame, np.ndarray]:
+    """Three evaluated rows with extra columns that are not kept."""
+    df = pd.DataFrame(
+        {
+            "crop_path": ["a.jpg", "b.jpg", "c.jpg"],
+            "subject": ["s1", "s1", "s2"],
+            "group": ["live", "print", "live"],
+            "label": [0, 1, 0],
+            "det_x1": [1.0, 2.0, 3.0],
+        }
+    )
+    return df, np.array([-1.25, 2.5, 0.125])
+
+
+def test_save_and_load_scores(tmp_path: Path) -> None:
+    """Scores round-trip with the kept columns only."""
+    from spoofshift.results import load_scores, save_scores, scores_file
+
+    df, s = _scored()
+    path = save_scores("M2", 0, "P0", df, s, root=tmp_path)
+    assert path == scores_file("M2", 0, "P0", tmp_path)
+    assert path.name == "P0.csv.gz"
+    back = load_scores("M2", 0, "P0", root=tmp_path)
+    assert list(back.columns) == ["crop_path", "subject", "group", "label", "score"]
+    np.testing.assert_allclose(back["score"], s)
+
+
+def test_save_scores_never_overwrites(tmp_path: Path) -> None:
+    """Saving identical scores again is fine; different scores are refused."""
+    from spoofshift.results import save_scores
+
+    df, s = _scored()
+    path = save_scores("M2", 0, "P0", df, s, root=tmp_path)
+    before = path.read_bytes()
+    save_scores("M2", 0, "P0", df, s, root=tmp_path)
+    with pytest.raises(ValueError):
+        save_scores("M2", 0, "P0", df, s + 0.5, root=tmp_path)
+    assert path.read_bytes() == before
+    with pytest.raises(ValueError):
+        save_scores("M2", 1, "P0", df, s[:2], root=tmp_path)
+
+
+def test_save_scores_round_trip_edge_cases(tmp_path: Path) -> None:
+    """Large logits and empty presenters are recognised as identical on a second save."""
+    from spoofshift.results import save_scores
+
+    df = pd.DataFrame(
+        {
+            "crop_path": ["a", "b"],
+            "subject": ["s", "s"],
+            "presenter": ["", "csmad_E"],
+            "group": ["live", "mask_3d"],
+            "label": [0, 1],
+        }
+    )
+    s = np.array([12.345678912345, -0.000123456789])
+    save_scores("M4", 0, "P3_csmad", df, s, root=tmp_path)
+    save_scores("M4", 0, "P3_csmad", df, s, root=tmp_path)
