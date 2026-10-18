@@ -1,0 +1,5 @@
+# M3a: M2 plus a pixel-wise binary map head (14x14, 1 = attack, 0 = bona fide).
+# Everything else comes from configs/cnn_common.yaml, shared with M2 and M3b.
+
+name: M3a_binary_map
+aux_target: binary_map             # M2: null, M3b: pseudo_depth
