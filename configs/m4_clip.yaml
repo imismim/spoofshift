@@ -1,0 +1,8 @@
+# M4: frozen CLIP ViT-B/16 image features + a light adapter (alpha = 0 is a linear probe).
+
+name: M4_clip
+seeds: [0, 1, 2]
+
+features:
+  model: openai/clip-vit-base-patch16   # frozen; projected image embedding, 512-d, L2-normalised
+  batch_size: 128
