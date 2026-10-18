@@ -270,3 +270,48 @@ def save_figure(
         )
         paths.append(path)
     return paths
+
+
+class NotebookOutputs:
+    """Tables and figures of one notebook section, saved in the formats of the outputs config.
+
+    A notebook creates one instance and wraps each displayed table or figure with it, so every
+    result it shows is also kept as a file under ``results/<section>/``.
+
+    Args:
+        section: Notebook section, e.g. ``"analysis"`` or a model name.
+        config: Contents of ``configs/outputs.yaml``: ``float_format``, ``figure_formats``,
+            ``dpi`` and ``display_digits``.
+        root: Results folder.
+    """
+
+    def __init__(
+        self, section: str, config: dict[str, Any], root: Path = RESULTS_ROOT
+    ) -> None:
+        if section in RESERVED_SECTIONS or not NAME_PATTERN.fullmatch(section):
+            raise ValueError(f"invalid results section: {section!r}")
+        self.section = section
+        self.config = dict(config)
+        self.root = Path(root)
+
+    def table(self, df: pd.DataFrame, name: str) -> pd.DataFrame:
+        """Save a table and return it rounded to ``display_digits`` for display."""
+        save_table(
+            df,
+            self.section,
+            name,
+            float_format=self.config["float_format"],
+            root=self.root,
+        )
+        return df.round(self.config["display_digits"])
+
+    def figure(self, fig: Any, name: str) -> list[Path]:
+        """Save a figure in every configured format."""
+        return save_figure(
+            fig,
+            self.section,
+            name,
+            formats=self.config["figure_formats"],
+            dpi=self.config["dpi"],
+            root=self.root,
+        )

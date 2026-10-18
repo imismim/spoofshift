@@ -3,3 +3,4 @@
 float_format: "%.4f"
 figure_formats: [pdf, png]         # pdf for the thesis, png for a quick look
 dpi: 200
+display_digits: 4                  # rounding of tables shown in notebooks; files keep float_format

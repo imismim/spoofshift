@@ -11,7 +11,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from spoofshift.results import RUN_COLUMNS, log_run, save_figure, save_table
+from spoofshift.results import (
+    RUN_COLUMNS,
+    NotebookOutputs,
+    log_run,
+    save_figure,
+    save_table,
+)
 
 METRICS = {
     "n_bona_fide": 10,
@@ -177,3 +183,28 @@ def test_save_figure_is_reproducible(tmp_path: Path) -> None:
     save_figure(fig, "analysis", "line", formats=("pdf", "png"), root=tmp_path)
     assert [p.read_bytes() for p in first] == before
     plt.close(fig)
+
+
+def test_notebook_outputs_saves_and_rounds_for_display(tmp_path: Path) -> None:
+    """A table is saved with the configured format and shown rounded; figures use every format."""
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    cfg = {
+        "float_format": "%.3f",
+        "figure_formats": ["png"],
+        "dpi": 50,
+        "display_digits": 1,
+    }
+    out = NotebookOutputs("M2_mobilenet", cfg, root=tmp_path)
+    shown = out.table(pd.DataFrame({"acer": [0.12345]}), "metrics")
+    assert shown["acer"].iloc[0] == 0.1
+    saved = tmp_path / "M2_mobilenet" / "tables" / "metrics.csv"
+    assert saved.read_text().splitlines()[1] == "0,0.123"
+    fig, _ = plt.subplots()
+    assert out.figure(fig, "curve") == [
+        tmp_path / "M2_mobilenet" / "figures" / "curve.png"
+    ]
+    plt.close(fig)
+    with pytest.raises(ValueError):
+        NotebookOutputs("scores", cfg, root=tmp_path)
