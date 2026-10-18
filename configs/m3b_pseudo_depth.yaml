@@ -1,0 +1,5 @@
+# M3b: M2 plus a pseudo-depth map head (14x14; Depth Anything V2 for bona fide, zeros for attacks).
+# Everything else comes from configs/cnn_common.yaml, shared with M2 and M3a.
+
+name: M3b_pseudo_depth
+aux_target: pseudo_depth           # M2: null, M3a: binary_map
