@@ -1,0 +1,10 @@
+# Analysis of the two-factor design (notebooks/06_analysis.ipynb).
+
+bootstrap:
+  n_boot: 2000                     # replicates of the subject-level bootstrap
+  seed: 0
+  level: 0.95                      # percentile confidence interval
+  pairs:                           # protocols that share bona fide subjects are resampled together
+    source: [P0, P1]               # CelebA-Spoof test subjects
+    target: [P2, P3]               # HQ-WMCA subjects
+  units: [subject, presenter]      # main unit and the sensitivity check for HQ-WMCA attacks
