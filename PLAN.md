@@ -64,4 +64,4 @@ Experiment freeze: 1 November 2026.
 - [x] `feat(analysis): compute effects Δ_A, Δ_D, Δ_AD` (spoofshift.evaluation)
 - [x] `feat(analysis): add subject-level bootstrap CIs`
 - [x] `exp(analysis): add results tables and figures for chapter 3`
-- [ ] tag `v1.0-freeze` (on request)
+- [x] tag `v1.0-freeze` (on request)
