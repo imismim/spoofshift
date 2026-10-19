@@ -1,0 +1,10 @@
+protocol,print,replay,mask_3d
+P0,0.0385,0.1050,
+P1,,,0.1263
+P2,0.4804,0.5710,
+P3,,,0.9861
+P2_msu_mfsd,0.3267,0.1348,
+P2_oulu_npu,0.6827,0.5781,
+P2_replay_attack,0.7827,0.3361,
+P3_3dmad,,,0.7835
+P3_csmad,,,0.9438

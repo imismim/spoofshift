@@ -1,0 +1,4 @@
+seed,threshold,epoch,logged_acer,recomputed_acer
+0,1.1478,4,0.0062,0.0062
+1,-2.4628,8,0.0065,0.0065
+2,-2.5492,7,0.0053,0.0053
