@@ -1,0 +1,6 @@
+dataset,domain_seen,domain_unseen,attack_target
+3dmad,,0.1214,
+csmad,,0.0438,
+msu_mfsd,0.0106,,
+oulu_npu,0.1617,,
+replay_attack,0.2099,,
