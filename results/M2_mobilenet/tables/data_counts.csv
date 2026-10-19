@@ -1,0 +1,7 @@
+role,group,images,subjects
+train,live,35435,7373
+train,print,16826,2156
+train,replay,18672,2529
+val,live,3968,819
+val,print,1698,220
+val,replay,2092,281
