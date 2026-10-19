@@ -1,0 +1,11 @@
+model,dataset,domain_seen,domain_unseen,attack_target
+M4_clip,3dmad,,0.2623,
+M4_clip,csmad,,0.4623,
+M4_clip,msu_mfsd,0.2780,,
+M4_clip,oulu_npu,0.3073,,
+M4_clip,replay_attack,0.2528,,
+M4_linear_probe,3dmad,,0.4492,
+M4_linear_probe,csmad,,0.4458,
+M4_linear_probe,msu_mfsd,0.4242,,
+M4_linear_probe,oulu_npu,0.3281,,
+M4_linear_probe,replay_attack,0.1398,,

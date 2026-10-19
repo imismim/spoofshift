@@ -1,0 +1,5 @@
+model,,attack,domain,interaction
+M4_clip,mean,-0.0165,0.3774,0.0890
+M4_clip,std,0.0011,0.0352,0.0141
+M4_linear_probe,mean,-0.0751,0.3535,0.0750
+M4_linear_probe,std,0.0010,0.0029,0.0010

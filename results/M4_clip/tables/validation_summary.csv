@@ -1,0 +1,5 @@
+,alpha,alpha,best_epoch,best_epoch,n_bona_fide,n_bona_fide,n_attack,n_attack,threshold,threshold,bpcer,bpcer,apcer,apcer,acer,acer,hter,hter,auc,auc,eer,eer,tpr_at_fpr1,tpr_at_fpr1
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+model,,,,,,,,,,,,,,,,,,,,,,,,
+M4_clip,0.8000,0.0000,11.6667,0.5774,3968.0000,0.0000,3790.0000,0.0000,-3.0170,0.1402,0.0101,0.0000,0.0021,0.0003,0.0061,0.0001,0.0059,0.0002,0.9999,0.0000,0.0035,0.0001,0.9983,0.0004
+M4_linear_probe,0.0000,0.0000,20.0000,0.0000,3968.0000,0.0000,3790.0000,0.0000,0.0864,0.0098,0.0101,0.0000,0.0220,0.0005,0.0160,0.0002,0.0143,0.0002,0.9992,0.0000,0.0140,0.0003,0.9808,0.0008
