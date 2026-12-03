@@ -1,6 +1,6 @@
 # spoofshift — development plan
 
-One feature at a time, on `dev`, each commit approved (skill `commit-approval`).
+One feature at a time, on `dev`.
 `[x]` done and committed, `[~]` code exists but is not committed yet, `[ ]` open.
 Experiment freeze: 1 November 2026.
 
@@ -10,7 +10,7 @@ Experiment freeze: 1 November 2026.
 - [x] `chore: extend gitignore for data artefacts and secrets`
 - [x] decide on `main.py` (unrelated to the thesis: move out of the repo or ignore)
 - [x] `chore: add requirements and README`
-- [x] `docs: add CLAUDE.md, PLAN.md and Claude Code settings`
+- [x] `docs: add development plan`
 - [x] `feat(core): add config loader and attack taxonomy`
 - [x] `feat(data): add CelebA-Spoof label reader and inventory script`
 - [x] `feat(preprocess): add RetinaFace detector and square face crop`
